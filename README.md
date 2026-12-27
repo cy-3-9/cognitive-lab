@@ -1,80 +1,62 @@
-# 🧪 认知灵活性实验室 · Cognitive Flexibility Lab
+# Cognitive Lab
 
-> 一个基于经典威斯康星卡片分类任务（WCST）的深度认知训练工具。  
-> 旨在通过自适应难度、噪声模拟和详尽的数据复盘，帮助您观察并提升自己的思维灵活性。
+**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/archive/refs/heads/main.zip)
 
-<div align="center">
-  <img src="screenshot.png" alt="认知灵活性实验室截图" width="700">
-  <p><em>软件主界面预览</em></p>
-</div>
+A red three goes left. Did it go left because it was red, odd, or below seven? The next card might tell you. A few cards later, the rule might change.
 
-## ✨ 核心特色
+Cognitive Lab started with that card game. It now includes seven short experiments in attention, memory, reasoning and creative writing. Play in English or Chinese, online or offline. No account, installation or subscription required.
 
-- **🎯 自适应难度**：根据您的适应时间动态调整规则切换阈值（3–6次），始终让挑战与能力匹配。
-- **🌪️ 噪声模拟**：可选 10% 的错误反馈，并支持三种提示强度（方向提示/中性提示/纯噪声），训练抗干扰能力。
-- **🔬 主动验证模式**：连对 3 次后可主动出一张反例验证假设，不影响主流程，培养科学探索思维。
-- **🧠 元认知追踪**：
-  - 实时统计**持续性错误（思维定势）**次数，连续 3 次定势错误时按钮闪烁红光震动提醒。
-  - 支持**猜测记录与自然语言解析**（如输入“红色且奇数放左”自动匹配规则），并在报告中统计猜测准确率。
-- **📊 深度复盘报告**：
-  - **核心指标**：正确率、平均反应时、适应时间、持续性错误率、规则切换次数。
-  - **规则矩阵**：每条规则的出现次数、正确率、平均反应时及适应均时（颜色区分掌握程度）。
-  - **规则段元认知分析**：对比每段规则内的出牌正确率与猜测准确率，标记“认知滞后”。
-  - **时间轴**：彩色点阵可视化所有回合，鼠标悬停查看详情。
-  - **规则切换链**：完整列出每一次规则切换及适应时间。
-  - **审计日志**：逐条记录原始数据（牌面、选择、规则、反馈、噪声、猜测等），确保机制完全透明。
-- **📈 历史趋势**：保存最近 20 次训练记录，绘制正确率、定势错误率、适应时间、反应时四曲线图，支持数据导入/导出（JSON/CSV），带悬浮 tooltip。
-- **🎨 用户体验**：
-  - 深色主题，手机端全面适配（响应式布局、触控优化）。
-  - 专注模式（F 键隐藏右侧面板），退出按钮手机端底部固定/桌面端右上角。
-  - 完整键盘快捷键（←/→ 放牌，V 验证，F 专注，Q 质询，ESC 退出专注）。
+![Cognitive Lab in English with Rule Switch and the six other activities](media/screenshots/preview-en.png)
 
-## 🚀 在线体验
+## Start with a hand of cards
 
-无需安装，点击即用：  
-**[👉 开始训练](https://cy-3-9.github.io/cognitive-lab/)**
+Open **Rule Switch → Tutorial & short rounds** for a guided 16-card game. Use the arrow keys or tap a side. If a red three went left, a black three can test whether color mattered.
 
-## 📖 快速上手
+In **Practice**, you can pick a card to test a hunch and record your guess before the next switch. **Experiment** saves the explanation for the end. The report shows where the rule changed, which cards helped distinguish it and how long you took to adapt.
 
-1. 点击左上角 **⚙️ 新实验** 配置参数（新手建议直接使用默认的“阶段1”）。
-2. 点击 **启动实验**，游戏开始。
-3. 根据屏幕中央的扑克牌，点击下方 **👈 左分类** 或 **右分类 👉**（或使用键盘 ←/→）进行判断。
-4. 每次判断后，屏幕中央会闪现 ✅ 或 ❌ 反馈（噪声时带 ?）。
-5. 当连对计数达到 3 次时，**🔬 验证** 按钮激活，可用于检验假设（紫色反馈）。
-6. 右侧面板可实时查看状态（连对计数、耗时、定势错误等）、日志，并记录您的猜测（支持自然语言）。
-7. 点击 **⏹ 结束** 查看详细复盘报告。
+## Pick your next experiment
 
-详细说明请点击页面右上角的 **📖 使用说明**，内含完整的规则库、机制解读和常见问题。
+| Experiment | What you do |
+| --- | --- |
+| **Rule Switch** | Discover a sorting rule from feedback. Try a different explanation when the pattern breaks. Inspired by the Wisconsin Card Sorting Test. |
+| **Schulte Table** | Find numbers or letters in order on a 3×3 to 10×10 grid. Try alternating red and black, then review time and misses for each target. |
+| **Stroop Effect** | Read the word or pick its ink color. Choose 4, 6 or 8 colors and a 60- or 120-second round. |
+| **Dual N-Back** | Compare a position, a sound or both with a cue 1–7 steps earlier. Try the four-step demo before your first round. |
+| **False Memory** | Study 6, 12, 24 or 48 words. See which familiar-sounding words you remember despite never seeing them. |
+| **Guess the Rule** | Test sets of three numbers. Can you find a counterexample to your first guess? |
+| **Five-Sense Story** | Draw 3, 5 or 7 nouns or noun phrases from a bank of 144. Combine everyday objects, different eras or imaginary worlds in one scene. |
 
-## 🛠️ 配置与自定义
+## Play offline
 
-在配置弹窗中可调整以下参数：
+1. Download the ZIP above and extract the **whole folder**.
+2. Open `index.html` in Chrome or Edge. You can also open `app/index.html` directly.
+3. Select **EN** at the top right. Choose a dark, light or system theme. For N-Back, use **Test sound** before starting.
 
-| 参数 | 说明 |
-|------|------|
-| **自定义规则模式** | 手动勾选任意规则进行专项强化（至少选2项） |
-| **训练阶段** | 预设四个难度阶段（入门/标准/进阶/大师） |
-| **预设外卡规则** | 混入6条需上下文比较的规则 |
-| **动态外卡** | 30%概率生成全新规则，规则空间无限 |
-| **训练目标** | 设定完成5次切换/正确率≥80%/适应时间<2s |
-| **概率噪声** | 开启后10%反馈被反转，可选三种提示强度 |
-| **自动发牌** | 默认开启，也可手动选牌 |
-| **快捷键提示** | 控制是否显示分类按钮上的键盘提示 |
+Keep the audio files under `app/assets/audio/`. Position-only N-Back also works without sound.
 
-## 📜 开源许可证
+## Keep your records
 
-本项目采用 **MIT 许可证**。  
-您可以自由使用、修改、复制本项目，但**必须保留原作者的版权声明**。
+**My archive** compares sessions with the same settings. Completed sessions and saved stories stay in the current browser. There is no cloud sync. The story editor can copy your text and a feedback prompt, and you choose whether to share them.
 
-**版权所有 © 2025 涧微**
+- Use **Export JSON** before changing browsers, moving the folder or clearing site data. **Import JSON** restores completed records. CSV is for spreadsheet summaries.
+- Drafts, unfinished card sessions and preferences stay separate from the backup.
+- **Coming from v12?** Export JSON from the old trend window, then import it in My archive. The earlier format stores summaries only. The new app does not automatically read the old storage key.
 
-## 🤝 贡献与反馈
+## Run the tests
 
-如果您有任何建议或发现了 Bug，欢迎通过以下方式联系我：
-- 在 GitHub 上提交 [Issue](https://github.com/cy-3-9/cognitive-lab/issues)
+The app uses plain HTML, CSS and JavaScript. Node.js and Playwright are only needed for development.
 
-如果这个项目对您有帮助，欢迎点个 ⭐ 支持一下！
+```sh
+cd app
+npm ci
+npx playwright install chromium
+npm test
+```
 
----
+The [test suite](app/tests/) covers scoring, seeded sequences, saved sessions, imports and browser interactions. For Firefox or WebKit, install the corresponding Playwright browser and set `BROWSER` to `firefox` or `webkit`.
 
-**认知灵活性实验室 v11.0 · 集科学性、透明性与可定制性于一体**
+[Report a problem](https://github.com/cy-3-9/cognitive-lab/issues) with the activity, settings, browser and steps to reproduce it. Please leave personal records and stories out of public reports.
+
+## License
+
+Code © 2026 涧微 · [MIT License](LICENSE).

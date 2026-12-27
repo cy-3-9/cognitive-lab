@@ -1,0 +1,18 @@
+{
+  "name": "cognitive-lab",
+  "version": "2.3.0",
+  "private": true,
+  "description": "Offline cognitive experiments and browser-based verification",
+  "scripts": {
+    "test": "npm run test:rules && npm run test:random && npm run test:cards && npm run test:browser && npm run test:frontend && npm run test:experience",
+    "test:rules": "node tests/rules.cjs",
+    "test:random": "node tests/random.cjs",
+    "test:cards": "node tests/cards.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "test:frontend": "node tests/frontend.cjs",
+    "test:experience": "node tests/experience.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
