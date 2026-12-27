@@ -23,4 +23,10 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Provide audio output for headless browsers
+        run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=lab
+          pactl set-default-sink lab
       - run: BROWSER=${{ matrix.browser }} npm test

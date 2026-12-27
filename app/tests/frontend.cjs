@@ -5,16 +5,23 @@ const type={chromium,firefox,webkit}[process.env.BROWSER||'chromium'];
 const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html')).href;
 async function serveApp(missing=()=>false){
  const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.wav':'audio/wav'};
- const server=http.createServer((req,res)=>{
+ let audioGate,release;
+ const server=http.createServer(async(req,res)=>{
   const root=process.cwd()+path.sep,file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
   if(missing(file)){res.writeHead(404,{'Cache-Control':'no-store'});res.end();return;}
   if(!file.startsWith(root)){res.writeHead(403);res.end();return;}
+  if(audioGate&&file.endsWith('.wav'))await audioGate;
+  if(res.destroyed)return;
   fs.readFile(file,(err,data)=>{
    if(err){res.writeHead(404);res.end();return;}
    res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data);
   });
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ // Hold real audio responses until the test releases them, even when
+ // the media engine bypasses Playwright's request interception.
+ server.holdAudio=()=>{audioGate=new Promise(resolve=>{release=resolve;});};
+ server.releaseAudio=()=>{release?.();audioGate=release=null;};
  return server;
 }
 async function noNbackLetters(p){
@@ -73,11 +80,14 @@ async function smallControls(p,selector){
    assert.equal(await p.locator('#nb-cue').count(),0,'letter presentation modes must be removed');
    assert.match(await p.locator('[data-do="listen"]').innerText(),/试听声音|Test sound/);
    await p.locator('[data-do="start"]').tap();
-   await Promise.race([p.waitForSelector('.nb-grid .on'),p.waitForSelector('[data-do="audio-wait"]')]);
-   if(await p.locator('[data-do="audio-wait"]').count()){
+   const activeCell=await p.waitForFunction(()=>{
+    const el=document.querySelector('.nb-grid .on');
+    if(el)return {label:el.getAttribute('aria-label'),current:el.getAttribute('aria-current')};
+    if(document.querySelector('[data-do="audio-wait"]'))return 'wait';
+   }).then(handle=>handle.jsonValue());
+   if(activeCell==='wait'){
     await p.locator('[data-do="audio-cancel"]').tap();assert.equal(await p.locator('.nb-grid').count(),0);
    }else{
-    const activeCell=await p.locator('.nb-grid .on').evaluate(el=>({label:el.getAttribute('aria-label'),current:el.getAttribute('aria-current')}));
     assert.ok(activeCell.label&&activeCell.label.includes('格'),'active grid cell needs a position label');
     assert.equal(activeCell.current,'true');await noNbackLetters(p);
    }
@@ -160,15 +170,14 @@ async function smallControls(p,selector){
     await p.waitForFunction(()=>window.audioEvents.some(e=>e.type==='play-call'));
     const result=await p.evaluate(()=>{const first=window.audioEvents.find(e=>e.type==='play-call');return {first,readyBefore:window.audioEvents.some(e=>e.type==='canplay'&&e.src===first.src&&e.at<=first.at)};});
     assert.ok(result.first.readyState>=3||result.readyBefore,'the first session sound must wait until playable, got '+JSON.stringify(result));
-   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
+   }finally{server.releaseAudio();await context.close();await new Promise(resolve=>server.close(resolve));}
   }
   console.log('PASS weak-network audio readiness before starting');
   {
    const server=await serveApp(),context=await browser.newContext({viewport:{width:390,height:844}});
    try{
     const p=await context.newPage();
-    if(process.env.BROWSER==='webkit')await p.addInitScript(()=>{const NativeAudio=window.Audio;window.Audio=function(...args){const a=new NativeAudio(...args);setTimeout(()=>a.dispatchEvent(new Event('error')),100);return a;};});
-    else await p.route('**/*.wav',async route=>{await new Promise(resolve=>setTimeout(resolve,10000));await route.continue();});
+    server.holdAudio();
     await p.goto(`http://127.0.0.1:${server.address().port}/index.html`);await p.locator('[data-page="nback"]').first().click();await p.locator('[data-do="start"]').click({force:true});
     await p.waitForSelector('[data-do="audio-wait"]',{timeout:process.env.BROWSER==='webkit'?12000:6000});
     assert.equal(await p.locator('[data-do="audio-visual"]').count(),0,'visual letter fallback must be removed');
@@ -176,7 +185,7 @@ async function smallControls(p,selector){
     await p.locator('[data-do="audio-cancel"]').click();
     assert.equal(await p.locator('.nb-grid').count(),0);assert.ok(await p.locator('[data-do="start"]').isEnabled());
     assert.match(await p.locator('#audio-msg').textContent(),/尚未开始|not started/);
-   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
+   }finally{server.releaseAudio();await context.close();await new Promise(resolve=>server.close(resolve));}
   }
   console.log('PASS audio timeout cancellation without letter fallback');
   {
@@ -192,17 +201,15 @@ async function smallControls(p,selector){
   {
    const server=await serveApp(),context=await browser.newContext({viewport:{width:390,height:844}});
    try{
-    const p=await context.newPage();let delayed=true;
+    const p=await context.newPage();server.holdAudio();
     await p.addInitScript(()=>{window.audioEvents=[];const native=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.audioEvents.push({type:'play-call',at:performance.now(),src:this.currentSrc||this.src,readyState:this.readyState});return native.call(this);};const NativeAudio=window.Audio;window.Audio=function(...args){const a=new NativeAudio(...args);a.addEventListener('canplay',()=>window.audioEvents.push({type:'canplay',at:performance.now(),src:a.currentSrc||a.src}));return a;};});
-    if(process.env.BROWSER==='webkit')await p.addInitScript(flag=>{const NativeAudio=window.Audio;window.Audio=function(...args){const a=new NativeAudio(...args);if(flag)setTimeout(()=>a.dispatchEvent(new Event('error')),100);return a;};},delayed);
-    else await p.route('**/*.wav',async route=>{if(delayed)await new Promise(resolve=>setTimeout(resolve,10000));await route.continue();});
     await p.goto(`http://127.0.0.1:${server.address().port}/index.html`);await p.evaluate(()=>navigate('nback'));
     await p.locator('[data-do="start"]').click({force:true});
-    await p.waitForSelector('[data-do="audio-wait"]',{timeout:process.env.BROWSER==='webkit'?12000:6000});delayed=false;await p.locator('[data-do="audio-wait"]').click();
+    await p.waitForSelector('[data-do="audio-wait"]',{timeout:process.env.BROWSER==='webkit'?12000:6000});server.releaseAudio();await p.locator('[data-do="audio-wait"]').click();
     await p.waitForFunction(()=>window.audioEvents.some(e=>e.type==='play-call'));
     const result=await p.evaluate(()=>{const first=window.audioEvents.find(e=>e.type==='play-call');return {first,readyBefore:window.audioEvents.some(e=>e.type==='canplay'&&e.src===first.src&&e.at<=first.at)};});
     assert.ok(result.first.readyState>=3||result.readyBefore,'continuing to wait must start after audio is ready');
-   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
+   }finally{server.releaseAudio();await context.close();await new Promise(resolve=>server.close(resolve));}
   }
   console.log('PASS optional continued audio waiting');
   {
@@ -225,7 +232,7 @@ async function smallControls(p,selector){
     assert.ok(requests>=2);
     const first=await p.evaluate(()=>[...document.querySelectorAll('.nb-grid span')].indexOf(document.querySelector('.nb-grid .on')));
     assert.equal(first,await p.evaluate(()=>NBack.generate(Random.create('audit-retry'),2,true)[0].p));
-   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
+   }finally{server.releaseAudio();await context.close();await new Promise(resolve=>server.close(resolve));}
   }
   console.log('PASS retry after a missing voice with the original seed');
   {
@@ -261,7 +268,7 @@ async function smallControls(p,selector){
     const cls=await p.evaluate(()=>window.shifts.filter(e=>!e.hadRecentInput).reduce((sum,e)=>sum+e.value,0));
     console.log('weak-network CLS',cls);
     assert.ok(cls<=0.1,'mobile first-load CLS must be <= 0.1, got '+cls);
-   }finally{await context.close();await new Promise(resolve=>server.close(resolve));}
+   }finally{server.releaseAudio();await context.close();await new Promise(resolve=>server.close(resolve));}
    console.log('PASS weak-network mobile CLS');
   }else console.log('SKIP CDP-only weak-network CLS measurement');
  }finally{await browser.close();}

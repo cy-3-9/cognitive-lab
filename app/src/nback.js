@@ -167,7 +167,7 @@ GAME.nback=function(ctx,initial){
     loading=false;
     if(!ok){
       const warning=location.protocol==='file:'&&audio.readError()?
-        tr('无法读取本地语音。请确认已完整解压，再用 Edge 或 Chrome 打开。也可将试用包解压到全英文路径后重试。','Local audio could not be read. Extract the entire package and open it in Edge or Chrome. You can also try a path with only English characters.'):
+        tr('无法读取本地语音。请确认已完整解压，再用 Edge 或 Chrome 打开。也可将离线包解压到全英文路径后重试。','Local audio could not be read. Extract the entire package and open it in Edge or Chrome. You can also try a path with only English characters.'):
         tr('音频还没准备好。','Audio is not ready yet.');
       $('audio-msg').innerHTML=warning+'<div class="choice-row">'+
         btn(tr('继续等待 / 重试','Wait / retry'),'audio-wait')+btn(tr('取消本次','Cancel round'),'audio-cancel')+'</div>';
