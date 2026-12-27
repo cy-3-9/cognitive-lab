@@ -1,0 +1,47 @@
+.experiment:has(.lesson){max-width:1020px}
+.lesson{text-align:left;overflow-wrap:anywhere}
+.lesson header,.lesson-actions,.lesson-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lesson header .button,.lesson-actions .link{padding:5px 0;min-height:35px}
+.lesson-body{display:grid;grid-template-columns:minmax(176px,25%) minmax(0,1fr);gap:clamp(16px,3vw,36px);margin-top:18px}
+.lesson-picker{display:none}
+.lesson-path{display:grid;align-content:start;gap:5px}
+.lesson-path button{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:#c0cdd1;text-align:left;font-size:15px}
+.lesson-path span{display:grid;place-items:center;background:#263035;border-radius:50%;width:28px;height:28px;flex:none;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
+.lesson-path button:hover{background:#233135}
+.lesson-path button[aria-pressed=true]{background:#203c34;color:var(--accent)}
+.lesson-path button[aria-pressed=true] span{color:#103129;background:var(--accent)}
+.lesson-focus h2{font-size:21px}
+#stage .lesson-focus p{font-size:15px;margin:6px 0 14px;line-height:1.68;max-width:none}
+.lesson-task{border:1px solid var(--line);border-radius:16px;background:#12191c;padding:10px 20px 14px}
+.lesson-task h3{font-size:17px;margin:3px 0 11px}
+.lesson-pair{display:flex;align-items:center;flex-wrap:wrap;gap:5px 20px;font-size:15px;color:#e1ebee}
+.lesson-pair b{color:var(--accent);margin-right:3px}
+.lesson-cards{display:grid;gap:clamp(10px,2vw,18px);grid-template-columns:repeat(3,1fr);width:min(100%,300px);margin:16px auto}
+.lesson-cards button{display:grid;place-content:center;gap:3px;border-radius:10px;background:#fafafa;color:#13262d;font:700 clamp(20px,4vw,30px)/1 Georgia,serif;aspect-ratio:4/5;min-width:0}
+.lesson-cards button small{font:600 12px/1.2 "Segoe UI",sans-serif;color:inherit}
+.lesson-cards button span{font-size:1.25em}
+.lesson-cards .lesson-red{color:#c7303b}
+.lesson-cards button:hover{background:#e8f5ef}
+.lesson-cards [data-answer="split"]{box-shadow:0 0 0 3px var(--accent);background:#e1fff3}
+.lesson-cards [data-answer="same"]{box-shadow:0 0 0 3px #edba6e}
+.lesson-cards button:focus-visible{outline-offset:5px}
+.lesson-note{min-height:3.2em;font-size:14px;color:#c2cfd4;line-height:1.6}
+.lesson-actions{justify-content:flex-start;gap:7px 21px;margin-block:16px}
+.lesson-focus details{padding-bottom:0;font-size:14px}
+.lesson-focus summary{justify-content:space-between}
+.lesson-focus ul{padding:0;margin:12px 0;color:#c0cdd1;list-style:none;columns:2}
+.lesson-focus li{break-inside:avoid;margin-bottom:5px}
+@media(max-width:760px){
+  .lesson-body{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+  .lesson-path{display:none}
+  .lesson-picker{display:grid;grid-template-columns:auto minmax(0,1fr);font-size:14px}
+  .lesson-picker select{min-width:0;width:100%;padding:9px 4px}
+  .lesson-focus h2{display:none}
+  .lesson-task{padding:6px 12px 12px}
+  .lesson-task h3{font-size:16px}
+  .lesson-pair{font-size:14px}
+  .lesson-cards{width:min(100%,260px);margin:14px auto}
+  .lesson-actions .primary{padding-inline:14px}
+  .lesson-actions{justify-content:space-between;gap:8px}
+  .lesson-focus ul{columns:1}
+}
