@@ -43,7 +43,7 @@ function chromeBar(){
     if(active&&!exitOK())return;
     lang=tr('en','zh');persist();navigate(page,true,null,'language');
   };
-  $('footer').innerHTML='<span>© 2026 '+tr('涧微 · 认知实验室','Cognitive Lab')+' &nbsp; / &nbsp; MIT</span><span>'+tr('离线可玩 · 记录保存在本机','Play offline · Saved on this device')+'</span>';
+  $('footer').innerHTML='<span>© 2026 '+tr('涧微 · 认知实验室','Cognitive Lab')+' &nbsp; / &nbsp; MIT</span><span><a href="'+repo+'" target="_blank" rel="noopener">'+tr('GitHub 开源项目','Open source on GitHub')+' <span aria-hidden="true">↗</span></a> · '+tr('记录保存在本机','Saved on this device')+'</span>';
 }
 const exitOK=()=>confirm(tr('离开会结束本轮，未保存的内容会丢失。继续吗？','Leave this round and discard unsaved work?'));
 function navigate(to,force=false,initial=null,menuControl=null){
