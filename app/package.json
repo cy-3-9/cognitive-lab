@@ -2,7 +2,7 @@
   "name": "cognitive-lab",
   "version": "2.3.1",
   "private": true,
-  "description": "Offline cognitive experiments and browser-based verification",
+  "description": "Seven browser-based cognitive experiments with offline play after downloading and extracting the ZIP",
   "scripts": {
     "test": "npm run test:rules && npm run test:random && npm run test:cards && npm run test:browser && npm run test:frontend && npm run test:experience",
     "test:rules": "node tests/rules.cjs",

@@ -30,6 +30,7 @@ const brand=`<svg viewBox="0 0 44 44" width="37" height="37" aria-hidden="true">
 const github=`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.57.1.78-.25.78-.55v-2.16c-3.2.7-3.86-1.36-3.86-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.3-5.23-1.28-5.23-5.69 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.17a11 11 0 0 1 5.76 0c2.2-1.48 3.17-1.17 3.17-1.17.62 1.58.23 2.75.11 3.04a4.45 4.45 0 0 1 1.18 3.08c0 4.42-2.7 5.39-5.26 5.68.42.36.78 1.06.78 2.14v3.18c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7"/></svg>`;
 let page='', filter='all', active=false, dispose=()=>{}, keyboard=null, archiveFilter='', archiveQuery='', archivePage=0;
 const link=(dest,name,css='')=>`<button class="${css}" data-page="${dest}">${name}</button>`;
+const projectLink=()=>`<a href="${repo}" target="_blank" rel="noopener">${tr('GitHub 开源项目','Open source on GitHub')} <span aria-hidden="true">↗</span></a>`;
 function chromeBar(){
   document.documentElement.lang=tr('zh-CN','en');
   document.title=tr('认知实验室','Cognitive Lab')+' · '+(byId(page)?t(byId(page).title):APP_VERSION);
@@ -43,7 +44,7 @@ function chromeBar(){
     if(active&&!exitOK())return;
     lang=tr('en','zh');persist();navigate(page,true,null,'language');
   };
-  $('footer').innerHTML='<span>© 2026 '+tr('涧微 · 认知实验室','Cognitive Lab')+' &nbsp; / &nbsp; MIT</span><span><a href="'+repo+'" target="_blank" rel="noopener">'+tr('GitHub 开源项目','Open source on GitHub')+' <span aria-hidden="true">↗</span></a> · '+tr('记录保存在本机','Saved on this device')+'</span>';
+  $('footer').innerHTML='<span>© 2026 '+tr('涧微 · 认知实验室','Cognitive Lab')+' &nbsp; / &nbsp; MIT</span><span>'+projectLink()+' · '+tr('记录保存在本机','Saved on this device')+'</span>';
 }
 const exitOK=()=>confirm(tr('离开会结束本轮，未保存的内容会丢失。继续吗？','Leave this round and discard unsaved work?'));
 function navigate(to,force=false,initial=null,menuControl=null){
@@ -233,8 +234,8 @@ function about(){
     <h2>${tr('想看看自己有没有进步？','Curious about your progress?')}</h2>
     <p>${tr('在「我的档案」里选同一种玩法和难度。比如练舒尔特表时，看看用时短了几秒，误点有没有变多。偶尔一局手快，多玩几次就知道能不能稳住。','Compare rounds with the same settings in My archive. In Schulte, for example, see whether a faster time came with more misses. A few rounds will tell you more than a personal best.')}</p>
     ${link('history',tr('打开我的档案','Open my archive')+icon('arrow'),'back')}
-    <h2>${tr('离线也能玩','Play offline')}</h2>
-    <p>${tr('不用注册。记录和故事保存在当前浏览器。换电脑或清理浏览器之前，记得到档案里导出 JSON，留一份备份。','No account needed. Your browser keeps your records and stories. Export a JSON backup before switching computers or clearing browser data.')}</p>
+    <h2>${projectLink()}</h2>
+    <p>${tr('认知实验室免费开源，无需注册。你的实验记录和故事保存在当前浏览器中。更换设备或清理浏览器数据前，记得在「我的档案」中导出备份。','Cognitive Lab is free and open source. No account needed. Your records and stories stay in this browser. Before switching devices or clearing browser data, export a backup from My archive.')}</p>
   </section>`;
 }
 navigate('home');

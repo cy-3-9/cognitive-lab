@@ -49,6 +49,30 @@ async function smallControls(p,selector){
    await p.close();
   }
   console.log('PASS language button accessible names');
+  for(const width of [320,1280]){
+   const p=await browser.newPage({viewport:{width,height:800}});await p.goto(url);
+   for(const [name,note,intro] of [
+    ['GitHub 开源项目','记录保存在本机','认知实验室免费开源'],
+    ['Open source on GitHub','Saved on this device','Cognitive Lab is free and open source']
+   ]){
+    await p.click('nav [data-page="about"]');
+    const about=p.locator('.about-page h2 a');
+    for(const a of [about,p.locator('#footer a')]){
+     assert.equal(await a.textContent(),name+' ↗');
+     assert.equal(await a.getAttribute('href'),'https://github.com/cy-3-9/cognitive-lab');
+     assert.equal(await a.getAttribute('target'),'_blank');
+     assert.equal(await a.getAttribute('rel'),'noopener');
+    }
+    assert.equal(await p.locator('#footer > span:last-child').textContent(),name+' ↗ · '+note);
+    assert.ok((await p.locator('.about-page').innerText()).includes(intro));
+    assert.doesNotMatch(await p.locator('body').innerText(),/离线也能玩|离线可玩|play offline/i);
+    assert.ok((await about.boundingBox()).height>=44);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.goBack();await p.waitForSelector('#gallery');await p.click('#language');
+   }
+   await p.close();
+  }
+  console.log('PASS bilingual GitHub links and compact footer on mobile and desktop');
   {
    const p=await browser.newPage({viewport:{width:1280,height:771}});
    await p.goto(url);
