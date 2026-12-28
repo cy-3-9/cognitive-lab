@@ -162,7 +162,7 @@ GAME.schulte=function(ctx){
     ctx.repeat(()=>{$('clock').textContent=fsec(performance.now()-start);},100);
     let input='',pointer='';
     board.onpointerdown=e=>{pointer=e.pointerType;};
-    board.onclick=e=>{
+    board.onclick=async e=>{
       const b=e.target.closest('button[data-v]');if(!b)return;
       const method=e.detail?(e.pointerType||pointer||'mouse'):'keyboard';
       input=!input||method===input?method:'mixed';
@@ -176,7 +176,8 @@ GAME.schulte=function(ctx){
       wrong=0;prev=now;i++;
       if(i===order.length){
         const duration=now-start,extra={errors,config:c,splits,input,best:Number.isFinite(best)?best:null};
-        ctx.finish({localTable:true,mode,display:msText(duration),value:round(duration/1000,2),duration,extra},()=>tableResult(extra,duration),btn(tr('同设置重来','Repeat settings'),'repeat-table','primary'));
+        const result=await ctx.finish({localTable:true,mode,display:msText(duration),value:round(duration/1000,2),duration,extra},()=>tableResult(extra,duration),btn(tr('同设置重来','Repeat settings'),'repeat-table','primary'));
+        if(!result)return;
         ctx.el.querySelector('[data-do="repeat-table"]').onclick=()=>{navigate('schulte');$('stage').querySelector('[data-do="start"]').click();};
         return;
       }

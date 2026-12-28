@@ -65,7 +65,8 @@ async function smallControls(p,selector){
     }
     assert.equal(await p.locator('#footer > span:last-child').textContent(),name+' ↗ · '+note);
     assert.ok((await p.locator('.about-page').innerText()).includes(intro));
-    assert.doesNotMatch(await p.locator('body').innerText(),/离线也能玩|离线可玩|play offline/i);
+    assert.match(await p.locator('.about-page').innerText(),/请勿使用无痕模式|Avoid private browsing/);
+    assert.doesNotMatch(await p.locator('body').innerText(),/普通模式|普通浏览模式|离线也能玩|离线可玩|play offline/i);
     assert.ok((await about.boundingBox()).height>=44);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await p.goBack();await p.waitForSelector('#gallery');await p.click('#language');
@@ -193,11 +194,11 @@ async function smallControls(p,selector){
    assert.equal(await p.locator('.report-summary li').count(),3);assert.doesNotMatch(await p.locator('.report-summary').innerText(),/undefined|NaN/);
    await p.locator('[data-do="same-seed"]').click();
    const replay=await p.evaluate(()=>loadLocal(cardSlot));assert.equal(replay.seed,second.seed);assert.equal(replay.cfg.ids.length,7);assert.equal(replay.cfg.noise,true);assert.notEqual(replay.uid,second.uid);assert.deepEqual(replay.card,second.card);assert.equal(replay.rule,second.rule);
-   await p.keyboard.press('ArrowLeft');await p.click('[data-do="end"]');await p.click('[data-do="confirm"]');
+   await p.keyboard.press('ArrowLeft');await p.click('[data-do="end"]');await p.click('[data-do="confirm"]');await p.waitForSelector('.result');
    await p.click('[data-do="again-cards"]');
    const fresh=await p.evaluate(()=>loadLocal(cardSlot));assert.notEqual(fresh.seed,replay.seed);
    assert.equal(fresh.cfg.replay,false);assert.deepEqual(fresh.cfg.ids,replay.cfg.ids);
-   await p.keyboard.press('ArrowRight');await p.click('[data-do="end"]');await p.click('[data-do="confirm"]');
+   await p.keyboard.press('ArrowRight');await p.click('[data-do="end"]');await p.click('[data-do="confirm"]');await p.waitForSelector('.result');
    await p.click('#menu-handle');await p.click('[data-page="history"]');
    const summaries=p.locator('#record-list > details > summary');
    await summaries.nth(0).click();await summaries.nth(1).click();
@@ -212,7 +213,7 @@ async function smallControls(p,selector){
    await go();await p.click('#configure>summary');await p.click('[data-do="level4"]');await p.click('[data-do="clear"]');
    assert.ok(await p.isDisabled('[data-do="start"]'));await go();
    assert.equal(await p.locator('[data-do="repeat-last"]').count(),0);
-   await p.click('[data-do="quick1"]');await p.keyboard.press('ArrowLeft');await p.click('[data-do="end"]');await p.click('[data-do="confirm"]');
+   await p.click('[data-do="quick1"]');await p.keyboard.press('ArrowLeft');await p.click('[data-do="end"]');await p.click('[data-do="confirm"]');await p.waitForSelector('.result');
    await go();await p.click('[data-do="repeat-last"]');assert.equal(await p.evaluate(()=>loadLocal(cardSlot).cfg.ids.length),6);
    await p.close();
   }
@@ -320,15 +321,15 @@ async function smallControls(p,selector){
   console.log('PASS retry after a missing voice with the original seed');
   {
    const p=await browser.newPage({viewport:{width:390,height:844}});await p.goto(url);
-   await p.evaluate(()=>{
+   await p.evaluate(async()=>{
     const list=Array.from({length:55},(_,i)=>({id:'logic',mode:'needle-'+i,date:1700000000000+i*1000,duration:1000,value:100,display:'✓',extra:{tests:[],puzzle:'increasing',selected:1,correct:true}}));
-    mergeArchive(list);navigate('history',true);
+    await mergeArchive(list);navigate('history',true);
    });
    assert.equal(await p.locator('#record-list>details').count(),50);assert.ok(await p.locator('[data-do="record-next"]').isEnabled());assert.ok(await p.locator('[data-do="record-prev"]').isDisabled());
    await p.locator('[data-do="record-next"]').click();assert.equal(await p.locator('#record-list>details').count(),5);
    await p.locator('#record-list>details>summary').first().click();assert.match(await p.locator('#record-list>details').first().innerText(),/needle-4/);
    const removeIndex=await p.evaluate(()=>records.findIndex(r=>r.mode==='needle-4'));
-   p.once('dialog',d=>d.accept());await p.locator('[data-do="remove-'+removeIndex+'"]').click();
+   p.once('dialog',d=>d.accept());await p.locator('[data-do="remove-'+removeIndex+'"]').click();await p.waitForFunction(()=>records.length===54);
    assert.equal(await p.evaluate(()=>records.length),54);assert.equal(await p.evaluate(()=>records.some(r=>r.mode==='needle-4')),false);
    assert.equal(await p.locator('#record-list>details').count(),4);
    assert.ok(await p.locator('label[for="archive-search"]').count());

@@ -72,11 +72,11 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
  await hit();assert.ok((await saved()).rows.at(-1).correct);
  await press('q');await act('flag');await p.waitForSelector('#modal',{state:'hidden'});assert.ok((await saved()).rows.at(-1).flag);
  await act('pause');await p.waitForTimeout(400);await act('leave');await act('resume');await hit();
- await act('end');await act('confirm');await shot('report');assert.equal(await count(),1);
+ await act('end');await act('confirm');await p.waitForSelector('.result');await shot('report');assert.equal(await count(),1);
  const meta=await p.evaluate(()=>records[0].meta);
  assert.equal(meta.appVersion,require('../package.json').version);assert.ok(meta.seed);assert.ok(Array.isArray(meta.visibility));
  assert.equal(await saved(),null);
- await act('more');await hit();await act('end');await act('confirm');assert.equal(await count(),1);
+ await act('more');await hit();await act('end');await act('confirm');await p.waitForSelector('.result');assert.equal(await count(),1);
  await go('history');await click('#record-list summary');await p.waitForSelector('.audit');await noOverflow();
  await go('home');await go('cards');await configure();await act('reset');
  await click('#noise');await p.selectOption('#noiseMode','neutral');await act('start');await p.evaluate(()=>{
@@ -95,7 +95,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
    document.dispatchEvent(new Event('visibilitychange'));window.testHidden=false;document.dispatchEvent(new Event('visibilitychange'));
  });
  if(await p.locator('#modal[open]').count())await act('close');
- await act('end');await act('confirm');assert.equal(await count(),2);
+ await act('end');await act('confirm');await p.waitForSelector('.result');assert.equal(await count(),2);
  const interrupted=await p.evaluate(()=>records[0].meta);
  assert.equal(interrupted.visibility.length,1);assert.ok(interrupted.visibility[0].visibleAt>=interrupted.visibility[0].hiddenAt);
  assert.match(await p.innerText('#stage'),/后台/);
@@ -189,7 +189,7 @@ assert.equal(nback.value,0);assert.equal(nback.extra.protocol,2);assert.equal(nb
  await upload(Buffer.from(JSON.stringify(exported.records)));assert.equal(await count(),n);
  await upload(Buffer.from(JSON.stringify({schemaVersion:999,records:[]})));assert.match(await p.innerText('#notice'),/failed/i);
  await p.locator('#record-list>details>summary').nth(1).click();
- p.once('dialog',d=>d.accept());await act('remove-1');assert.equal(await count(),n-1);
+ p.once('dialog',d=>d.accept());await act('remove-1');await p.waitForFunction(n=>records.length===n-1,n);assert.equal(await count(),n-1);
  await upload(all);assert.equal(await count(),n);
  await upload(all);assert.equal(await count(),n);
  const v12=path.join(__dirname,'fixtures','wcst-v12.json');
@@ -206,7 +206,7 @@ assert.equal(nback.value,0);assert.equal(nback.extra.protocol,2);assert.equal(nb
  await p.selectOption('#mode',{index:10});await noOverflow();assert.equal(await p.locator('.plots>div').count(),4);await shot('trend');
  await p.selectOption('#mode',{index:11});assert.equal(await p.locator('.plots>div').count(),4);
  const combined=await download('export');
- p.once('dialog',d=>d.accept());await act('erase');assert.equal(await count(),0);
+ p.once('dialog',d=>d.accept());await act('erase');await p.waitForFunction(()=>records.length===0);assert.equal(await count(),0);
  await upload(combined);assert.equal(await count(),total);await upload(old);assert.equal(await count(),total);
  await go('home');await click('[data-filter="memory"]');assert.equal(await p.locator('#gallery button').count(),2);await go('about');assert.equal(await p.locator('details').count(),7);
  console.log('archive passed with',total-n,'v12 records');

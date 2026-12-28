@@ -135,6 +135,10 @@ body:has(.stroop-live){overflow:hidden}
 .archive-tools .button,.archive-heading .button{font-size:14px;min-height:42px;padding:7px 13px}
 .archive-tools .link{margin-left:auto;color:var(--dim)}
 .archive .backup-info{border:0;padding:0}
+.archive .archive-tools{margin-bottom:10px}
+.archive-warning{color:var(--text);border-inline-start:4px solid var(--accent);padding:10px 14px;margin-top:14px;background:var(--panel);overflow-wrap:anywhere}
+.archive-warning button{display:block;margin-top:10px}
+.archive-title span{max-width:100%;text-wrap:pretty}
 .archive .numbers{margin:8px 0 24px}
 .archive .trend{border:1px solid var(--line);border-radius:15px;padding:18px 20px}
 .archive h2{margin:0;font-size:20px}

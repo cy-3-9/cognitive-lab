@@ -1,6 +1,6 @@
 # Cognitive Lab
 
-**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/archive/refs/heads/main.zip)
+**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.2/cognitive-lab-2.3.2.zip)
 
 A red three goes left. Did it go left because it was red, odd, or below seven? The next card might tell you. A few cards later, the rule might change.
 
@@ -44,8 +44,21 @@ Keep the audio files under `app/assets/audio/`. Position-only N-Back also works 
 
 **My archive** compares sessions with the same settings. Completed sessions and saved stories stay in the current browser. There is no cloud sync. The story editor can copy your text and a feedback prompt, and you choose whether to share them.
 
-- Use **Export JSON** before changing browsers, moving the folder or clearing site data. **Import JSON** restores completed records. CSV is for spreadsheet summaries.
-- Drafts, unfinished card sessions and preferences stay separate from the backup.
+**Avoid private or incognito browsing if you want to keep your records.** A private window may show a saved round until the last private window closes. Export your records before closing it.
+
+| Action | What to expect |
+| --- | --- |
+| Return to the same address with the same browser and profile | Your records and theme usually remain available. |
+| Clear only browsing history or cached files | Records usually stay intact. |
+| Clear cookies **and site data**, clear app data or uninstall the browser | Records, stories and preferences may be removed. The app uses local storage, which is separate from cookies alone. |
+| Switch devices, browsers, profiles or domains, or move the extracted folder | Check the original browser and address first. The new location may have a separate archive. |
+
+Automatic cleanup, browser storage limits or low device space can affect saving. If a save fails, export before refreshing or closing the page. If the archive is damaged, download the original data for recovery and export the readable records separately. The raw file is not an importable backup.
+
+**Back up and restore**
+
+- In My archive, choose **Export JSON** and keep the file outside the browser. Choose **Import JSON** in the new location to merge completed records. Keep the file private. It contains your stories and detailed results. CSV contains summaries only.
+- Drafts, unfinished card sessions and preferences stay separate. Close older versions before updating and resume any one card session in a single tab.
 - **Coming from v12?** Export JSON from the old trend window, then import it in My archive. The earlier format stores summaries only. The new app does not automatically read the old storage key.
 
 ## Run the tests
@@ -59,7 +72,7 @@ npx playwright install chromium
 npm test
 ```
 
-The [test suite](app/tests/) covers scoring, seeded sequences, saved sessions, imports and browser interactions. For Firefox or WebKit, install the corresponding Playwright browser and set `BROWSER` to `firefox` or `webkit`.
+The [test suite](app/tests/) covers scoring, seeded sequences, saved sessions, concurrent tabs, recovery and browser interactions. For Firefox or WebKit, install the corresponding Playwright browser and set `BROWSER` to `firefox` or `webkit`.
 
 [Report a problem](https://github.com/cy-3-9/cognitive-lab/issues) with the activity, settings, browser and steps to reproduce it. Please leave personal records and stories out of public reports.
 

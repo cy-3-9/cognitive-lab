@@ -1,4 +1,96 @@
 'use strict';
+// Keep only unsaved rounds in the overlay. Never merge a stale tab's entire history.
+const ArchiveStore=(()=>{
+  const key='cognitive-lab-v2',languageKey='lab-language-v1';
+  let raw,pending=[],fault='',legacyLanguage,busy=0;
+  function apply(list,r){
+    return [r,...(r.uid?list.filter(x=>x.uid!==r.uid):list)];
+  }
+  function refresh(){
+    let next;
+    try{next=localStorage.getItem(key);}
+    catch{fault='blocked';return false;}
+    if(next===raw&&fault!=='blocked')return false;
+    const valid=[];
+    fault='';
+    try{
+      const data=next===null?{records:[]}:JSON.parse(next);
+      const rows=Array.isArray(data)?data:data.records;
+      if(!Array.isArray(rows)||data.schemaVersion!=null&&data.schemaVersion!==BACKUP_SCHEMA_VERSION)throw Error();
+      legacyLanguage=data.lang;
+      for(const r of rows){
+        try{valid.push(normalizeRecord(r));}catch{fault='damaged';}
+      }
+    }catch{fault='damaged';}
+    raw=next;
+    records=pending.reduce(apply,valid);
+    return true;
+  }
+  function start(){
+    refresh();
+    lang=(loadLocal(languageKey)??legacyLanguage)==='en'?'en':'zh';
+    function sync(){
+      if(refresh()&&page==='history')historyPage();
+    }
+    addEventListener('storage',e=>{if(e.key===key||e.key===null)sync();});
+    addEventListener('pageshow',sync);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+  }
+  function language(){
+    if(!saveLocal(languageKey,lang))alert(tr('语言只在当前页面生效。','Language will change for this tab only.'));
+  }
+  function write(list){
+    if(fault)return false;
+    try{
+      if(localStorage.getItem(key)!==raw)return false;
+      // Preserve the preference of a 2.3.1 user who has never used the new switch.
+      const next=JSON.stringify({records:list,lang:legacyLanguage});
+      localStorage.setItem(key,next);
+      raw=next;records=list;pending=[];
+      return true;
+    }catch{return false;}
+  }
+  // Web Locks serializes read-modify-write across tabs. Older/file browsers
+  // without it still re-read immediately and compare before writing.
+  async function exclusive(fn){
+    busy++;
+    try{
+      let entered=false;
+      try{
+        if(navigator.locks)return await navigator.locks.request(key,()=>{entered=true;return fn();});
+      }catch(error){if(entered)throw error;}
+      return fn();
+    }finally{busy--;}
+  }
+  function append(record){
+    return exclusive(()=>{
+      refresh();
+      pending=apply(pending,record);
+      records=apply(records,record);
+      return write(records);
+    });
+  }
+  function replace(expected,list){
+    return exclusive(()=>{
+      refresh();
+      if(expected!==records)return 'changed';
+      return write(list)?'ok':'failed';
+    });
+  }
+  function warning(){
+    if(fault==='damaged')return tr('部分档案无法读取，原始数据已保留。请下载原始数据，并导出能读取的记录。','Some records could not be read. The original data is intact. Download it and export any readable records.');
+    if(fault==='blocked')return tr('浏览器无法访问网站存储。请在离开前导出本页记录。','Browser storage is unavailable. Export your records before leaving.');
+    if(pending.length)return tr('有记录尚未保存。请先导出 JSON，刷新或关闭页面会丢失这些记录。','Some records are unsaved. Export JSON before refreshing or closing this page.');
+    return '';
+  }
+  return {start,refresh,language,append,replace,warning,
+    get damaged(){return fault==='damaged';},
+    get retryable(){return !fault&&pending.length>0;},
+    get inFlight(){return busy>0||pending.length>0;},
+    downloadRaw(){if(fault==='damaged')download('-original.txt',raw,'text/plain;charset=utf-8');}
+  };
+})();
+
 function download(name,content,type){
   const url=URL.createObjectURL(new Blob([content],{type}));
   const a=document.createElement('a');a.href=url;a.download='cognitive-lab-'+Date.now()+name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -98,7 +190,7 @@ function backupRecords(input){
   if(input&&typeof input==='object'&&input.schemaVersion===BACKUP_SCHEMA_VERSION&&Array.isArray(input.records))return input.records;
   throw Error();
 }
-function mergeArchive(input){
+async function mergeArchive(input,expected=records){
   const list=backupRecords(input);
   const occurrences=new Map();
   const incoming=list.map(normalizeRecord).map(r=>{
@@ -120,9 +212,9 @@ function mergeArchive(input){
     if(!seen.has(k)){seen.set(k,items.length);items.push(r);added++;}
     else if(r.uid&&r.date>items[seen.get(k)].date){items[seen.get(k)]=r;updated++;}
   }
-  const previous=records;
-  records=items.sort((a,b)=>b.date-a.date);persist();
-  if(!writable){records=previous;throw Error();}
+  const status=await ArchiveStore.replace(expected,items.sort((a,b)=>b.date-a.date));
+  if(status==='changed')return archiveChanged();
+  if(status!=='ok')throw Error();
   return tr('新增 ','Added ')+added+tr(' 条，更新 ','. Updated ')+updated+tr(' 条，跳过重复 ','. Skipped duplicates ')+(list.length-added-updated);
 }
 function metaInfo(r){
@@ -174,7 +266,19 @@ function trendPicker(unique){
     return '<option value="'+i+'" title="'+esc(long)+'">'+esc(name)+(n>1?' ('+n+')':'')+'</option>';
   }).join('')+'</select>';
 }
+function archiveChanged(){
+  return tr('档案已在其他页面更新，本次操作已取消。请核对后重试。','The archive changed in another tab. Review it and try again.');
+}
 function historyPage(){
+  ArchiveStore.refresh();
+  const expected=records,warning=ArchiveStore.warning();
+  async function replace(list){
+    const status=await ArchiveStore.replace(expected,list);
+    if(page!=='history')return;
+    historyPage();
+    if(status!=='ok')$('notice').textContent=status==='changed'?archiveChanged():
+      tr('操作失败，原档案未改动。请先备份。','Could not save changes. Back up your records first.');
+  }
   stopNBackReview();
   const unique=[...new Set(records.map(r=>r.id+'/'+r.mode))];
   if(!unique.includes(archiveFilter))archiveFilter=unique[0];
@@ -182,12 +286,19 @@ function historyPage(){
   const filtered=query?records.filter(r=>[t(byId(r.id).title),modeName(r),r.display,new Date(r.date).toLocaleString(),r.extra?.story||'',r.meta?.seed||''].join(' ').toLowerCase().includes(query)):records;
   const pageCount=Math.max(1,Math.ceil(filtered.length/50));archivePage=Math.min(archivePage,pageCount-1);
   const start=archivePage*50,shown=filtered.slice(start,start+50).map(r=>[records.indexOf(r),r]);
-  const empty=`<div class="empty">${brand}<h2>${tr('还没有完成的实验','No experiments completed yet')}</h2>${link('home',tr('挑一个试试','Explore experiments')+icon('arrow'),'button primary')}</div>`;
+  const empty=warning?'':`<div class="empty">${brand}<h2>${tr('还没有完成的实验','No experiments completed yet')}</h2>${link('home',tr('挑一个试试','Explore experiments')+icon('arrow'),'button primary')}</div>`;
   $('main').innerHTML=`<section class="document archive"><div class="archive-title"><h1>${tr('我的档案','My archive')}</h1>
-    <span>${tr('仅保存在当前浏览器','Saved in this browser')}</span></div>
+    <span>${tr('仅保存在当前浏览器 · 请勿使用无痕模式','Saved in this browser only. Avoid private browsing to keep your records.')}</span></div>
+    ${warning?'<div class="archive-warning" role="alert">'+warning+
+      (ArchiveStore.damaged?btn(tr('下载原始数据','Download original data'),'raw','quiet'):'')+
+      (ArchiveStore.retryable?btn(tr('重新保存','Retry save'),'retry-save','quiet'):'')+'</div>':''}
     <div class="strip archive-tools">${btn(tr('导入 JSON','Import JSON'),'import')}<input type="file" accept=".json,application/json" hidden id="import-file">
     ${records.length?btn(icon('export')+tr('导出 JSON','Export JSON'),'export')+btn(tr('导出 CSV','Export CSV'),'csv')+btn(tr('清空档案','Clear archive'),'erase','link'):''}</div>
-    <details class="backup-info"><summary>${tr('怎么备份？','How to back up')}</summary><p>${tr('换设备或清理浏览器前，先导出 JSON。它保留故事原文和出牌记录。到新浏览器导入就能接着看。CSV 只保存成绩摘要。','Export JSON before switching devices or clearing your browser. Import it to restore finished games and stories. CSV contains summaries only.')}</p></details>
+    <details class="backup-info"><summary>${tr('什么时候会丢失记录？','When can records disappear?')}</summary>
+      <p>${tr('关闭所有无痕窗口后，记录通常会被清除。清除「Cookie 及其他网站数据」或卸载浏览器也可能删除记录。仅清除浏览历史或缓存通常不影响档案。','Closing all private windows usually clears your records. Clearing cookies and site data or uninstalling the browser can also remove them. Clearing only browsing history or cached files usually leaves them intact.')}</p></details>
+    <details class="backup-info"><summary>${tr('怎么备份？','How to back up')}</summary>
+      <p>${tr('换设备、换浏览器或清理网站数据前，点击「导出 JSON」。在无痕窗口里也能导出。退出无痕模式后，重新打开本站，点击「导入 JSON」恢复记录。','Export JSON before switching devices or browsers or clearing site data. In a private window, export before closing it, then import the JSON outside private browsing.')}</p>
+      <p>${tr('JSON 保留已完成的实验和故事原文，不含草稿、未完成的牌局和个人设置。CSV 只有成绩摘要。','JSON includes completed rounds and saved stories, but not drafts, unfinished games or preferences. CSV contains summaries only.')}</p></details>
     <div id="notice" role="status"></div>
     ${records.length?numbers([records.length,tr('已完成','Sessions')],[new Set(records.map(r=>r.id)).size+' / 7',tr('已体验','Explored')],[round(records.reduce((n,r)=>n+r.duration,0)/60000,1)+' min',tr('已记录时长','Recorded time')])+`<div class="trend"><div class="row"><h2>${tr('最近趋势','Recent trend')}</h2>${trendPicker(unique)}</div><div id="chart"></div></div>`:''}
     <div class="archive-heading"><h2>${tr('实验记录','Sessions')}</h2>
@@ -196,11 +307,13 @@ function historyPage(){
     <nav class="archive-pages" ${pageCount===1?'hidden':''} aria-label="${tr('档案分页','Archive pages')}">${btn(tr('上一页','Previous'),'record-prev','quiet',archivePage===0?'disabled':'')}${btn(tr('下一页','Next'),'record-next','quiet',archivePage>=pageCount-1?'disabled':'')}<span id="record-page">${archivePage+1} / ${pageCount}</span></nav>`:''}
     <div id="record-list">${shown.length?'':empty}</div></section>`;
   const action=k=>document.querySelector('[data-do="'+k+'"]');
+  if(ArchiveStore.retryable)action('retry-save').onclick=()=>replace(expected);
+  if(ArchiveStore.damaged)action('raw').onclick=ArchiveStore.downloadRaw;
   action('import').onclick=()=>$('import-file').click();
   $('import-file').onchange=async e=>{
     const file=e.target.files[0];if(!file)return;
     try{
-      const result=mergeArchive(JSON.parse(await file.text()));
+      const result=await mergeArchive(JSON.parse(await file.text()),expected);
       if(page==='history'){historyPage();$('notice').textContent=result;}
     }catch{if($('notice'))$('notice').textContent=tr('导入失败。请检查文件格式和剩余空间，原档案未改动。','Import failed. Check format and available space. Your archive is unchanged.');}
     e.target.value='';
@@ -227,14 +340,14 @@ function historyPage(){
     const [i,r]=shown[j];
     d.ontoggle=()=>{if(d.open){d.querySelector('summary').insertAdjacentHTML('afterend','<p class="mode-name">'+esc(modeName(r))+'</p>'+detail(r,'record-'+i+'-')+metaInfo(r));if(r.id==='story'&&r.extra.format===2)bindStoryCopy(d,r.extra);d.ontoggle=null;}};
     d.querySelector('[data-do^="remove-"]').onclick=()=>{
-      if(confirm(tr('永久删除这条记录？','Delete this record permanently?'))){records.splice(i,1);persist();historyPage();}
+      if(confirm(tr('永久删除这条记录？','Delete this record permanently?')))replace(expected.filter((_,index)=>index!==i));
     };
   });
   action('export').onclick=()=>download('.json',JSON.stringify({
     schemaVersion:BACKUP_SCHEMA_VERSION,appVersion:APP_VERSION,exportedAt:new Date().toISOString(),records
   },null,2),'application/json');
   action('csv').onclick=exportCSV;
-  action('erase').onclick=()=>{if(confirm(tr('永久删除全部已完成的记录和故事？请先导出 JSON 备份。','Delete all records and stories permanently? Export JSON first.'))){records=[];persist();historyPage();}};
+  action('erase').onclick=()=>{if(confirm(tr('永久删除全部已完成的记录和故事？请先导出 JSON 备份。','Delete all records and stories permanently? Export JSON first.')))replace([]);};
 }
 
 function recentTrend(rows){

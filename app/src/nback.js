@@ -402,7 +402,7 @@ GAME.nback=function(ctx,initial){
       for(const k of ['pos','letter','replay','confirm'])button(k).disabled=false;
     },1650);
   }
-  function finish(){
+  async function finish(){
     playing=false;
     const stats=NBack.score(scores,cue),value=NBack.value(stats),next=adaptive?nextN(n,stats):n;
     const skipped=NBack.skipped(stats);
@@ -411,11 +411,12 @@ GAME.nback=function(ctx,initial){
     const headline=skipped?tr('未命中 · 本轮没有按键，不计入今日目标。','No responses. This round does not count towards your goal.'):
       tr('平衡正确率 ','Balanced accuracy ')+value+'%';
     save(next);
-    ctx.finish({mode:NBack.mode(n,adaptive,stats,cue,pace),value,display:skipped?'0 / '+stats.reduce((sum,s)=>sum+s.targets,0):value+'%',duration:ctx.now()-start,extra},
+    const result=await ctx.finish({mode:NBack.mode(n,adaptive,stats,cue,pace),value,display:skipped?'0 / '+stats.reduce((sum,s)=>sum+s.targets,0):value+'%',duration:ctx.now()-start,extra},
       '<div class="nb-result"><div class="nb-score">'+headline+'</div>'+
       '<div class="nb-today" id="nb-summary"></div>'+nbackReview(extra)+
       (next!==n?btn(tr('再练 ','Repeat ')+n+'-back','repeat-n','link'):'')+'</div>',
       btn(tr('下一轮 · ','Next · ')+next+'-back','next-n','primary'));
+    if(!result)return;
     $('nb-summary').textContent=change+' · '+progress();
     const again=level=>navigate('nback',false,{adaptive,n:level,auto:true});
     ctx.bind({'next-n':()=>again(next),'repeat-n':()=>again(n)});

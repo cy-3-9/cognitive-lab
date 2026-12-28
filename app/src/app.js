@@ -1,19 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const key='cognitive-lab-v2';
 const games=LAB_DATA.games;
 const byId=id=>games.find(g=>g.id===id);
 const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
-let lang='zh', records=[], writable=true;
-try{
-  const data=JSON.parse(localStorage.getItem(key)||'{}');
-  if(data.lang==='en')lang='en';
-  if(Array.isArray(data.records))records=data.records.filter(r=>r&&byId(r.id)&&Number.isFinite(r.value));
-}catch{writable=false;}
-function persist(){
-  try{localStorage.setItem(key,JSON.stringify({records,lang}));writable=true;}
-  catch{writable=false;}
-}
+let lang='zh', records=[];
 const tr=(zh,en)=>lang==='zh'?zh:en;
 const t=arr=>tr(...arr);
 const repo='https://github.com/cy-3-9/cognitive-lab';
@@ -42,7 +32,7 @@ function chromeBar(){
   Theme.mount();
   $('language').onclick=()=>{
     if(active&&!exitOK())return;
-    lang=tr('en','zh');persist();navigate(page,true,null,'language');
+    lang=tr('en','zh');ArchiveStore.language();navigate(page,true,null,'language');
   };
   $('footer').innerHTML='<span>© 2026 '+tr('涧微 · 认知实验室','Cognitive Lab')+' &nbsp; / &nbsp; MIT</span><span>'+projectLink()+' · '+tr('记录保存在本机','Saved on this device')+'</span>';
 }
@@ -51,6 +41,7 @@ function navigate(to,force=false,initial=null,menuControl=null){
   if(active&&!force&&!exitOK())return;
   Navigation.visit(to);
   stopNBackReview();dispose();active=false;keyboard=null;
+  ArchiveStore.refresh();
   page=to;chromeBar();
   $('main').className=byId(to)?'experiment':'';
   if(to==='history')historyPage();else if(to==='about')about();else if(byId(to))play(byId(to),initial);else home();
@@ -70,7 +61,7 @@ document.addEventListener('keydown',e=>{
   if(!keyboard||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   if(keyboard(e))e.preventDefault();
 });
-window.addEventListener('beforeunload',e=>{if(active&&!$('stage')?.hasAttribute('data-saved')){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(ArchiveStore.inFlight||(active&&!$('stage')?.hasAttribute('data-saved'))){e.preventDefault();e.returnValue='';}});
 function home(){
   $('main').innerHTML=`
     <section class="hero">
@@ -172,18 +163,21 @@ function play(g,initial){
       el.insertAdjacentHTML('beforeend',otherGuide(g.id));
       ctx.bind({start(){ctx.begin();options.start();}});
     },
-    finish(entry,html,again){
+    async finish(entry,html,again){
       if(done)return;
       if(hiddenAt!=null){fallbackVisibility.push({hiddenAt:Math.round(hiddenAt-started),visibleAt:null});hiddenAt=null;}
       const visibility=visibilityHistory(started,performance.now(),fallbackVisibility),session=entry.extra?.session;
       done=true;dispose();active=false;
       const record={...entry,id:g.id,date:Date.now(),meta:{appVersion:APP_VERSION,seed:session?session.seed??null:rng.seed,visibility}};
-      if(entry.uid)records=records.filter(r=>r.uid!==entry.uid);
+      ArchiveStore.refresh();
       if(record.localTable&&!visibility.length&&record.extra.input!=='mixed'){
         record.extra.recent=recentTable(record.mode,record.extra.input);
       }
       if(typeof html==='function')html=html();
-      records.unshift(record);persist();
+      el.inert=true;
+      const writable=await ArchiveStore.append(record);
+      if(!el.isConnected)return;
+      el.inert=false;
       archiveFilter=g.id+'/'+entry.mode;archivePage=0;archiveQuery='';
       const warning=visibility.length?'<div class="mini-note">'+tr('本局曾切到后台，计时可能受影响。','This session included background time. Interpret timing with caution.')+'</div>':'';
       const settings=['schulte','stroop','nback'].includes(g.id)||session;
@@ -195,6 +189,7 @@ function play(g,initial){
           ${link('home',icon('back',16)+tr('返回大厅','Home'),'button link result-home')}
         </div></div>`;
       ctx.focus();window.scrollTo(0,0);
+      return {writable};
     }
   };
   GAME[g.id](ctx,initial);
@@ -235,7 +230,8 @@ function about(){
     <p>${tr('在「我的档案」里选同一种玩法和难度。比如练舒尔特表时，看看用时短了几秒，误点有没有变多。偶尔一局手快，多玩几次就知道能不能稳住。','Compare rounds with the same settings in My archive. In Schulte, for example, see whether a faster time came with more misses. A few rounds will tell you more than a personal best.')}</p>
     ${link('history',tr('打开我的档案','Open my archive')+icon('arrow'),'back')}
     <h2>${projectLink()}</h2>
-    <p>${tr('认知实验室免费开源，无需注册。你的实验记录和故事保存在当前浏览器中。更换设备或清理浏览器数据前，记得在「我的档案」中导出备份。','Cognitive Lab is free and open source. No account needed. Your records and stories stay in this browser. Before switching devices or clearing browser data, export a backup from My archive.')}</p>
+    <p>${tr('认知实验室免费开源，无需注册。实验记录和故事保存在当前浏览器中。想长期保留记录，请勿使用无痕模式。更换设备或清理网站数据前，记得在「我的档案」中导出备份。','Cognitive Lab is free and open source. No account needed. Your records and stories stay in this browser. Avoid private browsing if you want to keep them. Before switching devices or clearing site data, export a backup from My archive.')}</p>
   </section>`;
 }
+ArchiveStore.start();
 navigate('home');

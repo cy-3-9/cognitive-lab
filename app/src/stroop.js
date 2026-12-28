@@ -142,14 +142,15 @@ GAME.stroop=function(ctx,initial){
     status.textContent=tr('上一题 ','Last ')+(correct?'✓ '+round(time)+' ms':'× '+tr('应选','Pick ')+colors[trial.target][0]);
     next();
   }
-  function finish(){
+  async function finish(){
     if(ended)return;ended=true;
     const mode=stroopMode(lang,x),value=x.answers.filter(r=>r.correct).length;
     const prior=records.find(r=>r.id==='stroop'&&r.mode===mode&&r.extra?.answers?.length);
     const delta=prior?value-prior.value:0;
     const diff=prior&&x.answers.length?'<p>'+tr('与上次同设置相比，答对题数 ','Change vs previous round · ')+(delta>0?'+':'')+delta+'</p>':'';
-    ctx.finish({mode,value,display:x.answers.length?value+' / '+x.answers.length:tr('未作答','No answers'),duration:x.seconds*1000,extra:x},
+    const result=await ctx.finish({mode,value,display:x.answers.length?value+' / '+x.answers.length:tr('未作答','No answers'),duration:x.seconds*1000,extra:x},
       chip(stroopName(x,lang))+stroopResult(x)+diff,btn(tr('同设置再来','Repeat round'),'repeat-stroop','primary'));
+    if(!result)return;
     ctx.bind({'repeat-stroop':()=>navigate('stroop',true,{...seed(),auto:true})});
   }
 };

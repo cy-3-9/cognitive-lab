@@ -105,7 +105,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
    }
    {
      const p=await page();await mockAudio(p);await p.goto(url);
-     await p.evaluate(()=>{
+     await p.evaluate(async()=>{
        const seq=NBack.generate(Random.create('review'),2,true);
        const trials=seq.slice(2).map((_,i)=>NBack.trial(seq,2,i+2,false,false));
        const stats=NBack.score(trials);
@@ -113,7 +113,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
          extra:{protocol:2,n:2,adaptive:true,sequence:seq,trials,stats}};
        const legacy={...modern,mode:'2-back-audio-outer',value:50,display:'50%',extra:{...modern.extra}};
        delete legacy.extra.protocol;
-       mergeArchive([legacy,modern,{...legacy,mode:'audio',extra:stats}]);navigate('history');
+       await mergeArchive([legacy,modern,{...legacy,mode:'audio',extra:stats}]);navigate('history');
      });
      assert.equal(await p.locator('#mode option').count(),3);
      const row=p.locator('#record-list>details').nth(1);await row.locator('summary').first().click();
@@ -168,8 +168,8 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
        const lum=color=>color.match(/\d+/g).slice(0,3).map(v=>v/255).reduce((sum,v,i)=>sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0);
        assert.ok((lum(bg)+.05)/(lum(fg)+.05)>=4.5&&gap>=12,mode+' contrast and spacing');
      }
-     await act(p,'quick0');await p.keyboard.press('ArrowLeft');await act(p,'end');await act(p,'finish-again');
-     await p.waitForSelector('.sorting');await p.keyboard.press('ArrowRight');await act(p,'end');await act(p,'finish-back');assert.ok(await p.locator('.lab-setup').isVisible());
+     await act(p,'quick0');await p.keyboard.press('ArrowLeft');await act(p,'end');await act(p,'finish-again');await p.waitForFunction(()=>loadLocal(cardSlot)?.rows.length===0);
+     await p.waitForSelector('.sorting');await p.keyboard.press('ArrowRight');await act(p,'end');await act(p,'finish-back');await p.waitForSelector('.lab-setup');assert.ok(await p.locator('.lab-setup').isVisible());
      assert.equal(await p.evaluate(()=>records.length),2);
      await act(p,'short');await act(p,'start');await act(p,'exit-round');
      assert.equal(await p.inputValue('#card-level'),'0');await p.click('.experiment>.back');
@@ -252,7 +252,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      await probe([2,4,6]);assert.match(await p.innerText('#warning'),/试过/);
      await probe([4,6,8]);assert.match(await p.innerText('#logic-hint'),/3 种/);
      await act(p,'try-0');assert.match(await p.innerText('#logic-hint'),/线索够/);
-     await act(p,'o1');assert.equal(await p.evaluate(()=>normalizeRecord(records[0]).value),100);
+     await act(p,'o1');await p.waitForSelector('.result');assert.equal(await p.evaluate(()=>normalizeRecord(records[0]).value),100);
      for(const length of [6,12,24,48,48,48]){
        await go(p,'home');await go(p,'recall');await p.selectOption('#recall-count',String(length));await act(p,'start');await p.waitForSelector('.words');
        if(length>=24){
@@ -289,7 +289,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      assert.equal(await p.evaluate(()=>records.length),7);
      p.once('dialog',d=>d.accept());await go(p,'home');await p.reload({waitUntil:'domcontentloaded'});await go(p,'story');await act(p,'restore');
      assert.equal(await p.inputValue('textarea'),sample+'。');assert.equal(await p.locator('#senses').count(),0);
-     assert.equal(await p.locator('#prompts .chip').count(),7);await act(p,'save');
+     assert.equal(await p.locator('#prompts .chip').count(),7);await act(p,'save');await p.waitForSelector('.result');
      assert.equal(await p.evaluate(()=>loadLocal('lab-story-draft-v1')),null);
      assert.equal(await p.evaluate(()=>normalizeRecord(records[0]).mode),'story-7');
      assert.equal(await p.innerText('.saved-story>blockquote'),sample+'。');
@@ -300,7 +300,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      assert.equal(await p.locator('#chart svg').count(),0);
      await p.evaluate(()=>saveLocal('lab-story-draft-v1',{objects:[1],story:'旧稿',senses:[3]}));
      await go(p,'home');await go(p,'story');await act(p,'restore');assert.equal(await p.inputValue('textarea'),'旧稿');
-     assert.equal(await p.locator('#prompts .chip').count(),3);await act(p,'save');
+     assert.equal(await p.locator('#prompts .chip').count(),3);await act(p,'save');await p.waitForSelector('.result');
      await go(p,'home');await go(p,'story');await p.selectOption('#story-count','5');await act(p,'start');
      assert.equal(await p.locator('#prompts .chip').count(),5);
      await p.close();
@@ -385,7 +385,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      assert.equal(await p.innerText('#story-time'),time);
      await act(p,'timer');await act(p,'timer');assert.notEqual(await p.innerText('#story-time'),'7:00');
      assert.equal(await p.inputValue('textarea'),'一座城');await act(p,'exit-round');await act(p,'save-exit');
-     await act(p,'restore');assert.equal(await p.inputValue('textarea'),'一座城');await act(p,'save');
+     await act(p,'restore');assert.equal(await p.inputValue('textarea'),'一座城');await act(p,'save');await p.waitForSelector('.result');
      assert.equal(await p.evaluate(()=>normalizeRecord(records[0]).mode),'story-7-2');
      await p.close();
    }

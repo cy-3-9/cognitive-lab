@@ -179,7 +179,7 @@ function train(ctx,s){
   const card=()=>s.auto?s.card:s.manual;
   const save=()=>{
     const ok=saveLocal(cardSlot,s);
-    if($('storage'))$('storage').textContent=ok?'':tr('保存失败，请先导出档案腾出空间。','Save failed. Export your records to free space.');
+    if($('storage'))$('storage').textContent=ok?'':tr('续局保存失败，请检查浏览器存储空间。','Could not save this round. Check browser storage.');
     ctx.el.toggleAttribute('data-saved',ok);
   };
   const candidates=()=>experiment?tr('观察每张牌的反馈，推断该放哪边。记录猜测不影响得分，结束后可以核对。','Infer the rule from feedback. Guesses do not affect your score. Review them at the end.'):`<p>${tr('本局固定规则','Fixed rules')} · ${c.ids.map(Sorting.name).join(' / ')}${c.dynamic?tr('，另有动态外卡。',' plus dynamic rules.'):''}</p>`;
@@ -248,7 +248,7 @@ function train(ctx,s){
       tr('报告会揭示规则。之后可以续玩，同一局只记一次。','The report reveals the rules. Continuing updates the same record.')}</p><div class="exit-actions">${btn(tr('查看报告','Show results'),'confirm','primary')}
       ${btn(tr('保存并再来','Save and play again'),'finish-again')} ${btn(tr('保存并返回','Save and return'),'finish-back')}</div>`,
       {confirm:()=>finish(), 'finish-back':()=>finish('back'), 'finish-again':()=>finish('again')});
-    function finish(destination){
+    async function finish(destination){
       if(s.verify)restoreCard();
       const entry={mode:cardMode(s),uid:s.uid,value:round(a.rate,1),display:cardRate(a.rate),duration:s.elapsed,extra:{session:s}};
       const next=Number.isInteger(c.step)?cardSteps()[c.step+1]:null;
@@ -256,8 +256,9 @@ function train(ctx,s){
         ${next?btn(tr('下一步 · ','Next · ')+next.title,'next-level','primary'):''}
         ${s.seed?btn(tr('同种子对照','Same-seed comparison'),'same-seed','quiet'):''}
         ${!experiment?btn(tr('继续本局 · 辅助练习','Continue · assisted'),'more'):''}</div>`;
-      ctx.finish(entry,destination?'':cardReport(s)+choices,btn(tr('相同设置再来','Repeat settings'),'again-cards','primary'));
-      if(writable){
+      const result=await ctx.finish(entry,destination?'':cardReport(s)+choices,btn(tr('相同设置再来','Repeat settings'),'again-cards','primary'));
+      if(!result)return;
+      if(result.writable){
         if(loadLocal(cardSlot)?.uid===s.uid)saveLocal(cardSlot,null);
         if(destination==='back')return back();
         if(destination==='again')return navigate('cards',true,{cfg:{...c}});

@@ -351,12 +351,13 @@ const GAME = {
       ctx.bind({again(){
         objects=drawObjects(objects.length);
         $('prompts').innerHTML=tags();changed();
-      },draft:saveDraft,save(){
+      },draft:saveDraft,async save(){
         const story=area.value;if(!story.trim())return;
         const extra={format:2,story,level,prompts:prompts()};
-        ctx.finish({mode:storyMode(extra),display:tr('已保存','Saved'),value:0,duration:performance.now()-start,extra},storyView(extra));
+        const result=await ctx.finish({mode:storyMode(extra),display:tr('已保存','Saved'),value:0,duration:performance.now()-start,extra},storyView(extra));
+        if(!result)return;
         bindStoryCopy(ctx.el,extra);
-        if(writable&&owned&&JSON.stringify(loadLocal(key))===JSON.stringify(draft))saveLocal(key,null);
+        if(result.writable&&owned&&JSON.stringify(loadLocal(key))===JSON.stringify(draft))saveLocal(key,null);
       }});
     }
   }
