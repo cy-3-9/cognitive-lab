@@ -21,7 +21,11 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message,e.stack)});
  p.on('console',m=>{if(m.type()==='error')console.error(m.text())});
  const click=sel=>p.locator(sel).first().click();
- const go=id=>click('[data-page="'+id+'"]'),act=id=>click('[data-do="'+id+'"]');
+ const go=async id=>{
+   if(['home','history','about'].includes(id)&&await p.isVisible('#menu-handle[aria-expanded=false]'))await p.click('#menu-handle');
+   await click('[data-page="'+id+'"]');
+   if(id==='home')await p.waitForSelector('#gallery');
+ },act=id=>click('[data-do="'+id+'"]');
  const shot=name=>p.screenshot({path:path.join(require('node:os').tmpdir(),'clab-'+name+'.png')});
  const screen=async()=>console.log(await p.evaluate(()=>[innerWidth,innerHeight,document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.querySelector('.live')?.getBoundingClientRect().height]));
  try{

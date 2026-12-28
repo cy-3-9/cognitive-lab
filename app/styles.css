@@ -90,7 +90,7 @@ footer{border-top:1px solid var(--line);display:flex;justify-content:space-betwe
 input,textarea,select{background:#101719;border:1px solid #415054;border-radius:9px;padding:9px 12px;max-width:100%;accent-color:var(--accent)}
 input[type=checkbox]{width:18px;height:18px;flex:none}
 .quiet{background:#202a2f;border-color:#405054}
-.quiet:enabled:hover,.schulte button:enabled:hover{border-color:var(--accent);background:#2c4542}
+.quiet:enabled:hover{border-color:var(--accent);background:#2c4542}
 .link{color:var(--accent);padding:6px 10px;font-size:14px}
 .link:hover{text-decoration:underline}
 .choice-row .button{flex:1;min-height:55px}
@@ -135,6 +135,8 @@ blockquote{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;padding:1
 .document h2{font-size:21px;margin:20px 0}
 .empty{text-align:center;margin:70px auto;color:var(--accent)}
 details{border-top:1px solid var(--line);padding:16px 0}
+/* Separate start controls from the first disclosure, without spacing out stacked rows. */
+#stage>details:has(>.guide),.stroop-setup>details:first-of-type,.nb-setup>.sound-check{margin-top:20px}
 summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 summary:after{content:'+';color:var(--accent)}
 details[open]>summary:after{content:'−'}
@@ -221,7 +223,12 @@ summary strong{color:var(--accent)}
 .sample-card .playing-card b{font-size:clamp(14px,4vw,20px)}
 .card-log{font-size:14px;text-align:left;padding-left:28px}
 .card-log li{padding:6px 0;border-bottom:1px solid var(--line)}
-.card-log b{display:inline-block;min-width:74px}
+.card-log b{display:inline-flex;align-items:center;gap:8px;min-width:106px;font-size:19px}
+.card-log .log-direction{font:700 26px/1.2 "Segoe UI Symbol",sans-serif}
+#guess-hint.effective{font-weight:650;color:var(--accent)}
+html[data-touch] :is(button,select,a,summary):focus-visible{outline:none}
+html[data-touch] .theme-select:focus-within{outline:none}
+:is(button,a,summary,select){-webkit-tap-highlight-color:transparent}
 .card-log .chip{padding:2px 6px;margin-left:6px;font-size:12px}
 .art.nback img{transform:scale(.88) translateY(6px)}
 @media(max-width:560px){

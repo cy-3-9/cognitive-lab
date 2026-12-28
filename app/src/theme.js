@@ -15,6 +15,7 @@ const Theme=(()=>{
     picker.value=mode;
     picker.onchange=()=>{
       mode=picker.value;apply();
+      if(!document.documentElement.dataset.keyboard)picker.blur();
       try{localStorage.setItem(key,mode);}catch{}
     };
   }};

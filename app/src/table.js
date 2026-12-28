@@ -28,6 +28,27 @@ function tableValues(c,rng=null){
   if(c.order==='down')return entries.reverse();
   return entries;
 }
+function recentTable(mode,input){
+  const previous=records.filter(r=>r.id==='schulte'&&r.mode===mode&&r.localTable&&
+    r.extra.input===input&&!r.meta?.visibility?.length).slice(0,5);
+  if(!previous.length)return null;
+  const median=values=>{
+    values.sort((a,b)=>a-b);
+    const mid=Math.floor(values.length/2);
+    return values.length%2?values[mid]:(values[mid-1]+values[mid])/2;
+  };
+  return {count:previous.length,time:median(previous.map(r=>r.duration)),misses:median(previous.map(r=>r.extra.errors))};
+}
+function tableComparison(extra,elapsed){
+  const ref=extra.recent;
+  if(!ref||!Number.isInteger(ref.count)||ref.count<1||ref.count>5||!Number.isFinite(ref.time)||!Number.isFinite(ref.misses))return '';
+  const delta=round((elapsed-ref.time)/1000,2),miss=extra.errors-ref.misses;
+  const timing=delta===0?tr('用时相同','Same time'):tr((delta<0?'快了 ':'慢了 ')+Math.abs(delta)+' 秒',Math.abs(delta)+' s '+(delta<0?'faster':'slower'));
+  const errors=miss===0?tr('误点相同','Same misses'):tr('误点'+(miss<0?'少 ':'多 ')+Math.abs(miss)+' 次',Math.abs(miss)+(miss<0?' fewer':' more')+' misses');
+  const label=ref.count===1?tr('上次','Last round'):tr('前 '+ref.count+' 局中位数','Median of previous '+ref.count);
+  return '<div class="table-comparison"><strong>'+timing+' · '+errors+'</strong><small>'+
+    tr('本机同设置、同操作方式 · ','Same local settings and input · ')+label+' '+msText(ref.time)+' / '+ref.misses+tr(' 次误点',' misses')+'</small></div>';
+}
 function tableResult(extra,elapsed){
   const c=extra.config;
   const rows=extra.splits;
@@ -40,6 +61,7 @@ function tableResult(extra,elapsed){
     groups.push(entries.length<=20?table:section(tr('第 ','Targets ')+(i+1)+'–'+(i+group.length)+tr(' 项',''),table,i===0));
   }
   return `<p>${esc(tableName(c))}</p>${numbers([msText(elapsed),tr('完成时间','Time')],[extra.errors,tr('误点','Misses')],[msText(Math.min(elapsed,old??Infinity)),tr('同设置最佳','Best with settings')])}
+    ${tableComparison(extra,elapsed)}
     ${old!=null?'<p>'+tr('此前最佳 ','Previous best ')+msText(old)+' · '+(elapsed<old?tr('快了 ','Faster by '):tr('相差 ','Difference '))+msText(Math.abs(elapsed-old))+'</p>':''}
     ${section(tr('每个目标的用时与误点','Time and misses per target'),'<div class="split-groups">'+groups.join('')+'</div>') }`;
 }
@@ -138,8 +160,13 @@ GAME.schulte=function(ctx){
     const start=performance.now();
     let prev=start;
     ctx.repeat(()=>{$('clock').textContent=fsec(performance.now()-start);},100);
+    let input='',pointer='';
+    board.onpointerdown=e=>{pointer=e.pointerType;};
     board.onclick=e=>{
       const b=e.target.closest('button[data-v]');if(!b)return;
+      const method=e.detail?(e.pointerType||pointer||'mouse'):'keyboard';
+      input=!input||method===input?method:'mixed';
+      if(e.detail)b.blur();
       const now=performance.now(),target=order[i];
       if(+b.dataset.v!==target.v){
         errors++;wrong++;
@@ -147,10 +174,9 @@ GAME.schulte=function(ctx){
       }
       splits.push({label:target.label,color:target.color,ms:now-prev,errors:wrong});
       wrong=0;prev=now;i++;
-      b.blur();
       if(i===order.length){
-        const duration=now-start,extra={errors,config:c,splits,best:Number.isFinite(best)?best:null};
-        ctx.finish({mode,display:msText(duration),value:round(duration/1000,2),duration,extra},tableResult(extra,duration),btn(tr('同设置重来','Repeat settings'),'repeat-table','primary'));
+        const duration=now-start,extra={errors,config:c,splits,input,best:Number.isFinite(best)?best:null};
+        ctx.finish({localTable:true,mode,display:msText(duration),value:round(duration/1000,2),duration,extra},()=>tableResult(extra,duration),btn(tr('同设置重来','Repeat settings'),'repeat-table','primary'));
         ctx.el.querySelector('[data-do="repeat-table"]').onclick=()=>{navigate('schulte');$('stage').querySelector('[data-do="start"]').click();};
         return;
       }

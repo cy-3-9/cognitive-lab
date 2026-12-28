@@ -1,3 +1,5 @@
+.audit-log td:nth-child(2),.audit-log td:nth-child(3){font-size:18px;font-weight:600}
+.audit-log td:nth-child(4),.audit-log td:nth-child(5){font:700 23px/1.15 "Segoe UI Symbol",sans-serif}
 /* Reports can be viewed after play or embedded in a narrower archive entry. */
 .audit{font-variant-numeric:tabular-nums}
 .audit .report-label,.audit .report-line{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
