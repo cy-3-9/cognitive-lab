@@ -4,7 +4,7 @@
 
 A red three goes left. Did it go left because it was red, odd, or below seven? The next card might tell you. A few cards later, the rule might change.
 
-Cognitive Lab started with that card game. It now includes seven short experiments in attention, memory, reasoning and creative writing. Play in English or Chinese, online or offline. No account, installation or subscription required.
+Cognitive Lab started with that card game. It now includes seven short experiments in attention, memory, reasoning and creative writing. Play in English or Chinese in your browser, or download the ZIP to play offline on your computer. No account, installation or subscription required.
 
 ![Cognitive Lab in English with Rule Switch and the six other activities](media/screenshots/preview-en.png)
 
