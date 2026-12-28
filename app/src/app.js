@@ -41,18 +41,19 @@ function chromeBar(){
   Theme.mount();
   $('language').onclick=()=>{
     if(active&&!exitOK())return;
-    lang=tr('en','zh');persist();navigate(page,true);
+    lang=tr('en','zh');persist();navigate(page,true,null,'language');
   };
   $('footer').innerHTML='<span>© 2026 '+tr('涧微 · 认知实验室','Cognitive Lab')+' &nbsp; / &nbsp; MIT</span><span>'+tr('离线可玩 · 记录保存在本机','Play offline · Saved on this device')+'</span>';
 }
 const exitOK=()=>confirm(tr('离开会结束本轮，未保存的内容会丢失。继续吗？','Leave this round and discard unsaved work?'));
-function navigate(to,force=false,initial=null){
+function navigate(to,force=false,initial=null,menuControl=null){
   if(active&&!force&&!exitOK())return;
+  Navigation.visit(to);
   stopNBackReview();dispose();active=false;keyboard=null;
   page=to;chromeBar();
   $('main').className=byId(to)?'experiment':'';
   if(to==='history')historyPage();else if(to==='about')about();else if(byId(to))play(byId(to),initial);else home();
-  window.scrollTo(0,0);
+  Navigation.reset(menuControl);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-nb-play]');
@@ -63,7 +64,7 @@ document.addEventListener('click',e=>{
   reviewAudio.play(Number(b.dataset.nbPlay),()=>{status.textContent=tr('无法回放，请检查声音。','Could not play the sound.');});
 });
 
-document.addEventListener('click',e=>{const a=e.target.closest('[data-page]');if(a)navigate(a.dataset.page);});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-page]');if(a)Navigation.go(a.dataset.page,a.closest('#sidebar')!==null);});
 document.addEventListener('keydown',e=>{
   if(!keyboard||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   if(keyboard(e))e.preventDefault();
@@ -137,7 +138,7 @@ function play(g,initial){
       return leave;
     },
     exit:()=>{if(ctx.askExit())navigate(g.id,true);},
-    begin(){started=performance.now();active=true;hiddenAt=document.hidden?started:null;fallbackVisibility.length=0;},
+    begin(){Navigation.round();started=performance.now();active=true;hiddenAt=document.hidden?started:null;fallbackVisibility.length=0;},
     later(fn,ms){
       const at=ctx.now()+ms,paused=pausedMs;
       const h=setTimeout(()=>{
@@ -177,6 +178,10 @@ function play(g,initial){
       done=true;dispose();active=false;
       const record={...entry,id:g.id,date:Date.now(),meta:{appVersion:APP_VERSION,seed:session?session.seed??null:rng.seed,visibility}};
       if(entry.uid)records=records.filter(r=>r.uid!==entry.uid);
+      if(record.localTable&&!visibility.length&&record.extra.input!=='mixed'){
+        record.extra.recent=recentTable(record.mode,record.extra.input);
+      }
+      if(typeof html==='function')html=html();
       records.unshift(record);persist();
       archiveFilter=g.id+'/'+entry.mode;archivePage=0;archiveQuery='';
       const warning=visibility.length?'<div class="mini-note">'+tr('本局曾切到后台，计时可能受影响。','This session included background time. Interpret timing with caution.')+'</div>':'';
@@ -197,7 +202,7 @@ function cardLog(rows){
   return '<ol class="card-log">'+rows.map((r,i)=>{
     const rule=t(LAB_DATA.rules[r.actual][0]);
     const guess=r.guess==null?'':tr('猜测 ','Guess ')+t(LAB_DATA.rules[r.guess][0]);
-    return '<li><b class="'+(r.correct?'good':'wrong')+'">'+(r.correct?'✓ ':'× ')+LAB_DATA.suits[r.c.suit]+LAB_DATA.ranks[r.c.rank-1]+(r.left?' ←':' →')+'</b> '+rule+
+    return '<li><b class="'+(r.correct?'good':'wrong')+'">'+(r.correct?'✓ ':'× ')+LAB_DATA.suits[r.c.suit]+LAB_DATA.ranks[r.c.rank-1]+' <span class="log-direction">'+(r.left?'←':'→')+'</span></b> '+rule+
       (i&&rows[i-1].actual!==r.actual?chip(tr('切换','Switch')):'')+
       (r.flipped?chip(tr('反馈反转','Reversed')):'')+' <small>'+guess+'</small></li>';
   }).join('')+'</ol>';

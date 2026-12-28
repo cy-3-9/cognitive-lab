@@ -102,6 +102,8 @@ function mergeArchive(input){
   const list=backupRecords(input);
   const occurrences=new Map();
   const incoming=list.map(normalizeRecord).map(r=>{
+    // Imported summaries stay readable but are not local comparison samples.
+    if(r.localTable){r={...r};delete r.localTable;}
     if(!r.extra.legacy||r.uid)return r;
     // v12 had day precision and no ID. Preserve repeated rows within a backup.
     const row=JSON.stringify([r.date,r.value,r.extra.legacy]);

@@ -33,6 +33,7 @@ function observed(r){
 const guessLabel=r=>r.text?esc(r.text):Sorting.name(r.parsed);
 function cardGoal(s,a){
   const c=s.cfg;
+  if(c.goal==='switch'&&s.changes.length>=5)return '✓ '+tr('目标已达成 · 累计切换 '+s.changes.length+' 次','Goal reached · '+s.changes.length+' switches');
   const status={switch:s.changes.length+' / 5',accuracy:a.total+tr(' 张',' cards')+' · '+cardRate(a.rate),adapt:a.quick+' / 3'+(a.samples>=5?' · '+a.lastFive+' / 5':''),free:''};
   return (a.met?'✓ ':'')+goalTitles()[c.goal]+' &nbsp; '+status[c.goal];
 }
@@ -167,6 +168,13 @@ function train(ctx,s){
   let since=performance.now(),blocked=0,paused=false,guessSince=null;
   const hot=k=>c.keys?' <kbd>'+k+'</kbd>':'';
   const guessIds=experiment?Sorting.ids:[...c.ids,...Sorting.ids.filter(n=>!c.ids.includes(n))];
+  function guessMenu(){
+    const opt=n=>'<option value="'+n+'">'+n+' · '+esc(Sorting.name(n))+'</option>';
+    const group=(name,ids)=>ids.length?'<optgroup label="'+name+'">'+ids.map(opt).join('')+'</optgroup>':'';
+    const items=experiment?Sorting.ids.map(opt).join(''):group(tr('本局固定规则','In this round'),c.ids)+
+      group(tr('其他规则','Other rules'),guessIds.slice(c.ids.length));
+    return '<select id="guess"><option value="">'+tr('暂不确定','Undecided')+'</option>'+items+'</select>';
+  }
   const marked=n=>!experiment&&c.ids.includes(n);
   const card=()=>s.auto?s.card:s.manual;
   const save=()=>{
@@ -317,7 +325,13 @@ function train(ctx,s){
   }
   function hint(){
     const id=Sorting.parse(s.typed);
-    $('guess-hint').textContent=s.typed.trim()?(id?tr('识别为 ','Read as ')+Sorting.name(id):tr('作为笔记保存，不计猜测命中','Note only · excluded from guess accuracy')):experiment?tr('可不填，猜测将在结束后核对','Optional · guesses reviewed at the end'):tr('可不填，• 表示本局固定规则','Optional · • marks selected fixed rules');
+    const typed=!!s.typed.trim(),hint=$('guess-hint');
+    $('guess').value=typed?'':s.guess;
+    $('guess').options[0].textContent=typed?tr('使用下方文字','Using text below'):tr('暂不确定','Undecided');
+    hint.classList.toggle('effective',typed);
+    hint.textContent=typed?(id?tr('当前猜测 · ','Active guess · ')+Sorting.name(id):tr('文字仅作笔记，当前不计猜测命中','Note only · excluded from guess accuracy')):
+      s.guess?tr('当前猜测 · ','Active guess · ')+Sorting.name(Number(s.guess)):
+      tr('可不填，选一条或写下你的想法','Optional · select a rule or write your own');
   }
   function face(card){
     const rank=LAB_DATA.ranks[card.rank-1],suit=LAB_DATA.suits[card.suit];
@@ -417,10 +431,10 @@ function train(ctx,s){
           ${c.noise&&!experiment?field(tr('干扰提示','Noise cue'),select('noise-cue',noiseChoices())):''}</div>
           <div class="log-panel"><div class="strip"><b>${tr('出牌记录','Plays')}</b><small>${tr('计分用时 ','Scored time ')}${msText(s.scoredElapsed)}</small></div>
           <div class="played" tabindex="0">${s.rows.length?s.rows.slice(-60).reverse().map(logItem).join(''):`<div class="initial-note">${experiment?tr('根据对错推断规则。','Infer the rule from feedback.'):c.probe==='budget'?tr('拿不准时，点「验证」自己出一道题。每 5 张补 1 次，最多存 2 次。','Choose Probe to test a card. Earn 1 per 5 plays, up to 2.'):tr('连对 3 张后，按 V 验证自己的猜测。','Press V to test a guess after three hits.')}</div>`}</div></div>
-          <div class="guess-panel"><label for="guess">${tr('我的猜测','My guess')}</label>${select('guess',[['',tr('暂不确定','Undecided')],...guessIds.map(n=>[n,(marked(n)?'• ':'')+n+' · '+Sorting.name(n)])])}
+          <div class="guess-panel"><label for="guess">${tr('我的猜测','My guess')}</label>${guessMenu()}
           <input maxlength="80" id="typed" value="${esc(s.typed)}" placeholder="${tr('也可输入规则，文字优先','Type to override selection')}" aria-label="${tr('文字猜测','Text guess')}" ${c.dynamic?'list="dynamic-options"':''}>
           ${c.dynamic?'<datalist id="dynamic-options">'+Sorting.templates.flat().map(id=>'<option value="'+esc(Sorting.name(id))+'"></option>').join('')+'</datalist>':''}
-          <small id="guess-hint"></small></div>
+          <small id="guess-hint" role="status"></small></div>
         </div>
       </div><dialog id="modal"></dialog>
     </div>`);

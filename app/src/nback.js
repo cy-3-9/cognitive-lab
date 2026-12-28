@@ -159,7 +159,7 @@ GAME.nback=function(ctx,initial){
     if(cue==='position'){
       playing=true;
       if(document.hidden)return abort(true);
-      ctx.begin();beginRound();return;
+      prepareRound();return;
     }
     loading=true;lock(true);message('音频加载中…','Loading audio…');
     const ok=await audio.prepare();
@@ -180,7 +180,7 @@ GAME.nback=function(ctx,initial){
     }
     playing=true;
     if(document.hidden)return abort(true);
-    ctx.begin();beginRound();
+    prepareRound();
   }
   function listen(i=0){
     if(loading)return;
@@ -277,13 +277,77 @@ GAME.nback=function(ctx,initial){
     update();
     ctx.bind({listen:()=>listen(),...Object.fromEntries(NBack.sounds.map((_,i)=>['voice-'+i,()=>listen(i)])),start:()=>{demo=false;save();load();},demo:()=>{demo=true;load();}});
   }
-  function beginRound(){
-    if(demo)return tutorial();
+  function prepareRound(){
+    ctx.begin();
+    if(demo)return tutorial(0,true);
     interval=seconds()*1000;
     sequence=NBack.generate(ctx.rng,n,adaptive);
-    start=ctx.now();present();
+    const visual=cue!=='sound',audible=cue!=='position';
+    const response=(label,id)=>btn(label,id,'quiet','disabled aria-pressed="false"');
+    ctx.stage('<div class="nb-session" data-waiting><div class="stimulus-line">'+chip('0 / '+sequence.length)+
+      '<b>'+n+'-back</b><span class="nb-phase">'+tr('先记住','Remember')+'</span>'+btn(tr('退出','Exit'),'nb-leave','quiet')+'</div>'+
+      (visual?nbackGrid(-1,adaptive):'<div class="nb-listening">'+tr('听声音','Listen')+'</div>')+
+      '<div class="choice-row">'+(visual?response(tr('位置相同','Position')+' <kbd>A</kbd>','pos'):'')+
+      (audible?response(tr('声音相同','Sound')+' <kbd>L</kbd>','letter'):'')+'</div></div>');
+    const session=ctx.el.querySelector('.nb-session'),grid=session.querySelector('.nb-grid');
+    const buttons=[session.querySelector('[data-do="pos"]'),session.querySelector('[data-do="letter"]')];
+    function mark(idx){
+      const button=buttons[idx];
+      if(!button||button.disabled)return;
+      marks[idx]=!marks[idx];
+      button.setAttribute('aria-pressed',String(marks[idx]));
+    }
+    ctx.bind({pos:()=>mark(0),letter:()=>mark(1),'nb-leave':()=>{
+      if(session.hasAttribute('data-waiting')||ctx.askExit())navigate('nback',true,{n,adaptive});
+    }},e=>{
+      const k=e.key.toLowerCase();
+      if(k==='a'||k==='l'){mark(k==='a'?0:1);return true;}
+    });
+    ctx.focus();window.scrollTo(0,0);
+
+    // The player sees the actual board before the first cue. Keep its DOM throughout the round.
+    ctx.later(()=>{
+      if(!playing||document.hidden)return abort(true);
+      ctx.begin();start=ctx.now();
+      session.removeAttribute('data-waiting');
+      present();
+    },2000);
+
+    function present(){
+      const board=grid?.getBoundingClientRect();
+      if(board&&(board.width<90||board.top< -1||board.bottom>innerHeight+1||board.left< -1||board.right>innerWidth+1)){
+        playing=false;
+        navigate('nback',true,{n,adaptive});
+        message('画面放不下完整网格。请放大窗口或调整屏幕方向后再试，本局未保存。','The grid does not fit. Enlarge the window or rotate your screen. No score was saved.');
+        return;
+      }
+      const warm=i<n,step=sequence[i],tile=grid?.children[step.p];
+      session.querySelector('.chip').textContent=(i+1)+' / '+sequence.length;
+      session.querySelector('.nb-phase').textContent=warm?tr('先记住','Remember'):tr('请判断','Compare');
+      marks=[false,false];
+      for(const button of buttons)if(button){
+        button.disabled=warm;
+        button.setAttribute('aria-pressed','false');
+      }
+      if(tile){
+        const label=tile.getAttribute('aria-label');
+        tile.classList.add('on');tile.setAttribute('aria-current','true');
+        tile.setAttribute('aria-label',label+tr('，当前刺激',' (current)'));
+        ctx.later(()=>{
+          tile.classList.remove('on');tile.setAttribute('aria-current','false');
+          tile.setAttribute('aria-label',label);
+        },Math.min(900,interval*.5));
+      }
+      if(audible)audio.play(step.l,()=>abort());
+      ctx.later(()=>{
+        if(!playing)return;
+        if(document.hidden)return abort(true);
+        if(!warm)scores.push(NBack.trial(sequence,n,i,...marks));
+        i++;if(i<sequence.length)present();else finish();
+      },interval);
+    }
   }
-  function tutorial(step=0){
+  function tutorial(step=0,waiting=false){
     const pair=[{p:0,l:0},[{p:0,l:2},{p:8,l:0},{p:0,l:0},{p:8,l:2}][step]];
     const expected=NBack.trial(pair,1,1,false,false);
     const explain=[
@@ -320,6 +384,14 @@ GAME.nback=function(ctx,initial){
       const k=e.key.toLowerCase();if(k==='a'||k==='l'){toggle(k==='a'?'pos':'letter');return true;}
     });
     ctx.focus();ctx.el.querySelector('.nb-demo').scrollIntoView({block:'center'});
+    if(waiting){
+      $('demo-text').textContent=tr('看两次闪格，听两次声音，再判断哪里相同。','Watch and listen twice, then mark the matches.');
+      $('demo-cue').innerHTML=nbackGrid(-1,true);
+      button('replay').disabled=false;
+      button('replay').textContent=tr('播放第一对','Play first pair');
+      button('confirm').hidden=true;
+      return;
+    }
     audio.play(pair[0].l,()=>abort());
     ctx.later(()=>{$('demo-cue').innerHTML=nbackGrid(-1,true);},950);
     ctx.later(()=>{
@@ -329,45 +401,6 @@ GAME.nback=function(ctx,initial){
       audio.play(pair[1].l,()=>abort());second=true;
       for(const k of ['pos','letter','replay','confirm'])button(k).disabled=false;
     },1650);
-  }
-  function present(){
-    const warm=i<n,visual=cue!=='sound',audible=cue!=='position';
-    const response=(label,id)=>btn(label,id,'quiet',(warm?'disabled ':'')+'aria-pressed="false"');
-    marks=[false,false];
-    ctx.stage('<div class="nb-session"><div class="stimulus-line">'+chip((i+1)+' / '+sequence.length)+
-      '<b>'+n+'-back</b>'+(warm?tr('先记住','Remember'):'')+btn(tr('退出','Exit'),'nb-leave','quiet')+'</div>'+
-      (visual?nbackGrid(sequence[i].p,adaptive):'<div class="nb-listening">'+tr('听声音','Listen')+'</div>')+
-      '<div class="choice-row">'+(visual?response(tr('位置相同','Position')+' <kbd>A</kbd>','pos'):'')+
-      (audible?response(tr('声音相同','Sound')+' <kbd>L</kbd>','letter'):'')+'</div></div>');
-    function mark(idx){
-      if(warm||!(idx?audible:visual))return;
-      marks[idx]=!marks[idx];
-      ctx.el.querySelector('[data-do="'+(idx?'letter':'pos')+'"]').setAttribute('aria-pressed',String(marks[idx]));
-    }
-    ctx.bind({pos:()=>mark(0),letter:()=>mark(1),'nb-leave':()=>{if(ctx.askExit())navigate('nback',true,{n,adaptive});}},e=>{
-      const k=e.key.toLowerCase();
-      if(k==='a'||k==='l'){mark(k==='a'?0:1);return true;}
-    });
-    ctx.focus();
-    const board=ctx.el.querySelector('.nb-grid')?.getBoundingClientRect();
-    if(board&&(board.width<90||board.top< -1||board.bottom>innerHeight+1||board.left< -1||board.right>innerWidth+1)){
-      playing=false;
-      navigate('nback',true,{n,adaptive});
-      message('画面放不下完整网格。请放大窗口或调整屏幕方向后再试，本局未保存。','The grid does not fit. Enlarge the window or rotate your screen. No score was saved.');
-      return;
-    }
-    const tile=ctx.el.querySelector('.nb-grid .on');
-    if(audible)audio.play(sequence[i].l,()=>abort());
-    if(tile)ctx.later(()=>{
-      tile.classList.remove('on');tile.setAttribute('aria-current','false');
-      tile.setAttribute('aria-label',tr('第 '+(sequence[i].p+1)+' 格','Position '+(sequence[i].p+1)));
-    },Math.min(900,interval*.5));
-    ctx.later(()=>{
-      if(!playing)return;
-      if(document.hidden)return abort(true);
-      if(!warm)scores.push(NBack.trial(sequence,n,i,...marks));
-      i++;if(i<sequence.length)present();else finish();
-    },interval);
   }
   function finish(){
     playing=false;

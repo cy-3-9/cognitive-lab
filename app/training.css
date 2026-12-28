@@ -25,8 +25,11 @@
 #config-note,.goal{color:var(--accent);font-size:14px}
 .config summary,.guide summary,.audit summary{font-weight:600}
 .guide{margin:12px auto 0}
-.guide h3{font-size:17px;margin:20px 0 6px;color:var(--accent)}
-.guide li{margin-bottom:8px}
+.guide h3{font-size:17px;margin:26px 0 8px;color:var(--accent)}
+.guide li{margin-bottom:10px}
+#stage .guide p{line-height:1.85;margin:0 0 12px}
+#stage .guide h3:not(:first-child){border-top:1px solid var(--line);padding-top:18px}
+.guide p:empty{display:none}
 .guide ol,.guide ul{padding-left:24px}
 .guide .reference{columns:2;column-gap:30px}
 .guide .reference li{break-inside:avoid}

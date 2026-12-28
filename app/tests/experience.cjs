@@ -11,7 +11,16 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
    return p;
  };
  const act=(p,k)=>p.locator('[data-do="'+k+'"]').first().click();
- const go=(p,id)=>p.locator('[data-page="'+id+'"]').first().click();
+ const go=async(p,id)=>{
+   if(['home','history','about'].includes(id)&&await p.isVisible('#menu-handle[aria-expanded=false]'))await p.click('#menu-handle');
+   await p.locator('[data-page="'+id+'"]').first().click();
+   if(id==='home')await p.waitForSelector('#gallery');
+ };
+ const pickTheme=async(p,value)=>{
+   if(await p.isVisible('#menu-handle[aria-expanded=false]'))await p.click('#menu-handle');
+   await p.selectOption('#theme',value);
+   if(await p.isVisible('#sidebar.revealed'))await p.keyboard.press('Escape');
+ };
  // Keep media-dependent tests deterministic. Actual playback and HTTP loading
  // are checked separately by frontend.cjs and the release smoke test.
  const mockAudio=(p,fail=false)=>p.addInitScript(fail=>{
@@ -33,11 +42,32 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      assert.equal(await p.locator('#nb-level option').count(),7);
      await p.click('.sound-check summary');for(let i=0;i<8;i++)await act(p,'voice-'+i);
      assert.equal(await p.evaluate(()=>new Set(sounds).size),8);
-     await p.selectOption('#nb-level','7');await act(p,'start');await p.waitForSelector('.nb-session');
+     await p.selectOption('#nb-level','7');await act(p,'start');
+     await p.waitForSelector('.nb-session[data-waiting]');
+     const board=await p.locator('.nb-grid').elementHandle();
+     const rect=await board.boundingBox();
+     assert.equal(await p.locator('.nb-grid .on,#ready-count,.nb-ready').count(),0);
+     assert.equal(await p.locator('.nb-session .choice-row button:disabled').count(),2);
+     await p.waitForTimeout(700);
+     assert.equal(await p.evaluate(()=>sounds.length),8);
+     assert.equal(await p.locator('.nb-grid .on').count(),0);
+     await p.waitForSelector('.nb-grid .on');
+     assert.equal(await p.evaluate(()=>sounds.length),9);
+     assert.deepEqual(await board.boundingBox(),rect,'the original grid stays in place');
      assert.ok(await p.isDisabled('[data-do=pos]'));assert.match(await p.innerText('.stimulus-line'),/7-back/);
      p.once('dialog',d=>d.accept());await act(p,'nb-leave');await p.selectOption('#nb-level','3');await act(p,'demo');
+     await p.waitForSelector('.nb-demo');
+     const before=await p.evaluate(()=>sounds.length);
+     await p.waitForTimeout(300);
+     assert.equal(await p.evaluate(()=>sounds.length),before);
+     assert.equal(await p.locator('.nb-demo .on').count(),0);
+     await act(p,'replay');
      for(const keys of ['a','l','al','']){
        await p.waitForFunction(()=>document.querySelector('[data-do="confirm"]')?.disabled===false);
+       if(keys==='a'){
+         const [replay,confirm]=await p.locator('.nb-demo .nb-actions button').evaluateAll(els=>els.map(b=>b.getBoundingClientRect().toJSON()));
+         assert.equal(replay.top,confirm.top);assert.equal(replay.height,confirm.height);
+       }
        if(keys==='a'){await act(p,'confirm');assert.match(await p.innerText('#demo-text'),/再试/);}
        if(keys==='a'){await p.keyboard.press('a');await p.keyboard.press('a');assert.equal(await p.getAttribute('[data-do="pos"]','aria-pressed'),'false');}
        for(const key of keys)await p.keyboard.press(key);
@@ -116,7 +146,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      await p.selectOption('#theme','light');await p.reload({waitUntil:'domcontentloaded'});assert.equal(await appearance(),'light');
      await go(p,'stroop');await p.emulateMedia({reducedMotion:'reduce'});
      for(const theme of ['dark','light']){
-       await p.selectOption('#theme',theme);await act(p,'size-6');
+       await pickTheme(p,theme);await act(p,'size-6');
        const different=await p.evaluate(()=>[...document.querySelectorAll('.pick')].every(group=>{
          const fill=value=>getComputedStyle(group.querySelector('[aria-pressed="'+value+'"]')).backgroundColor;
          return fill(true)!==fill(false);
@@ -127,7 +157,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      await act(p,'quick0');await act(p,'end');assert.equal(await p.evaluate(()=>records.length),0);
      assert.ok(await p.locator('.lab-setup').isVisible());
      assert.ok(await p.locator('.starter [data-do=short]').isVisible());
-     await p.selectOption('#theme','light');
+     await pickTheme(p,'light');
      for(const mode of ['experiment','practice']){
        await act(p,mode);
        const [bg,fg,gap]=await p.evaluate(()=>{
@@ -146,7 +176,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      assert.ok(await p.locator('.lab-setup').isVisible());
      await go(p,'home');await go(p,'schulte');assert.match(await p.textContent('.guide'),/余光/);
      for(const [n,look,theme] of [[5,'tiles','light'],[4,'color','light'],[3,'classic','dark'],[9,'color','dark'],[10,'tiles','dark']]){
-       await p.selectOption('#theme',theme);await p.selectOption('#schulte-size',String(n));
+       await pickTheme(p,theme);await p.selectOption('#schulte-size',String(n));
        await p.selectOption('#look',look);await p.check('#dot');await act(p,'start');
        for(const [width,height] of [[320,568],[568,320],[1215,732],[1536,732],[1366,768]]){
          await p.setViewportSize({width,height});
@@ -360,6 +390,69 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      await p.close();
    }
    console.log('PASS one-level exits, story word pools, redraw and draft recovery');
+   {
+     const p=await page();await p.goto(url);
+     const tap=k=>p.locator('[data-do="'+k+'"]').first().tap();
+     const tile=p.locator('[data-page="recall"]');
+     await tile.evaluate(el=>el.scrollIntoView({block:'center'}));await p.waitForTimeout(120);
+     const offset=await p.evaluate(()=>scrollY);
+     await tile.tap();await p.waitForSelector('#recall-count');
+     assert.equal(await p.isVisible('#sidebar'),false);
+     assert.equal(await p.evaluate(()=>scrollY),0);
+     await p.tap('#menu-handle');await p.waitForSelector('#sidebar.revealed');
+     await p.selectOption('#theme','light');
+     assert.equal(await p.locator('.theme-select').evaluate(el=>getComputedStyle(el).outlineStyle),'none');
+     await p.keyboard.press('Escape');
+     await p.goBack();await p.waitForSelector('#gallery');
+     await p.waitForFunction(y=>Math.abs(scrollY-y)<3,offset);
+     // A second physical tap should not ask the automation driver to re-center the tile.
+     const box=await tile.boundingBox();
+     await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+     await p.locator('.experiment>.back').tap();
+     await p.waitForSelector('#gallery');await p.waitForFunction(y=>Math.abs(scrollY-y)<3,offset);
+     await go(p,'cards');await tap('short');await p.goBack();await p.waitForSelector('.lab-setup');
+     await p.click('.lab-setup>details:last-of-type summary');
+     const dynamic=p.locator('.guide p').filter({hasText:/^[①-⑫]/});
+     assert.ok(await dynamic.count()>=12);await dynamic.first().scrollIntoViewIfNeeded();
+     await p.waitForSelector('#menu-handle');const y=await p.evaluate(()=>scrollY);
+     await p.tap('#menu-handle');await p.waitForSelector('#sidebar.revealed');
+     assert.ok(Math.abs((await p.evaluate(()=>scrollY))-y)<3);
+     await p.waitForSelector('#sidebar.revealed',{state:'detached'});
+     await tap('quick1');
+     assert.equal(await p.locator('#guess optgroup').first().locator('option').count(),6);
+     await p.selectOption('#guess','1');await p.fill('#typed','红右黑左');
+     assert.match(await p.innerText('#guess-hint'),/当前猜测.*红右黑左/);assert.equal(await p.inputValue('#guess'),'');
+     await p.fill('#typed','');assert.equal(await p.inputValue('#guess'),'1');
+     assert.match(await p.evaluate(()=>cardGoal({cfg:{goal:'switch'},changes:Array(6)},{})),/累计切换 6 次/);
+     await p.goBack();await p.waitForSelector('.lab-setup');
+     await p.goBack();await p.waitForSelector('#gallery');
+     await go(p,'story');await tap('start');await p.fill('textarea','故事');
+     await p.goBack();await p.waitForSelector('dialog[open]');await tap('stay');
+     assert.equal(await p.inputValue('textarea'),'故事');await tap('save');
+     assert.match(await p.textContent('.saved-story details'),/尽量写齐五感/);
+     await p.close();
+   }
+   console.log('PASS native back, scroll restoration, touch menu, grouped guesses and story protection');
+   {
+     const p=await page();await p.goto(url);await go(p,'schulte');
+     await p.selectOption('#schulte-size','3');await act(p,'start');
+     const cell=i=>p.locator('#table-board button[data-v="'+i+'"]');
+     const color=()=>cell(1).evaluate(b=>{const css=getComputedStyle(b);return [css.borderColor,css.backgroundColor,css.outlineStyle];});
+     const before=await color();await cell(1).tap();await p.waitForTimeout(300);assert.deepEqual(await color(),before);
+     for(let i=2;i<=9;i++)await cell(i).tap();
+     const roundIndex=await p.evaluate(()=>history.state.index);
+     await act(p,'repeat-table');
+     assert.equal(await p.evaluate(()=>history.state.index),roundIndex);
+     for(let i=1;i<=9;i++)await cell(i).tap();
+     await p.waitForSelector('.table-comparison');
+     assert.match(await p.innerText('.table-comparison'),/上次/);
+     assert.equal(await p.evaluate(()=>recentTable(records[0].mode,'keyboard')),null);
+     await p.goBack();await p.waitForSelector('#schulte-size');await p.goBack();await p.waitForSelector('#gallery');
+     await go(p,'stroop');await act(p,'start');
+     assert.equal(await p.locator('.stroop-word').evaluate(el=>getComputedStyle(el).webkitTextStrokeWidth),'0px');
+     await p.close();
+   }
+   console.log('PASS touch selection, same-input Schulte history and pure Stroop inks');
    assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

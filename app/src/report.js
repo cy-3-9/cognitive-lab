@@ -176,7 +176,7 @@ function cardReport(s,prefix=''){
       r.old?tr('符合原规则','Old rule'):'',r.flipped?tr('干扰','Noise'):'',r.switch?tr('此后切换','Switch after'):'',r.asked?tr('质询','Inspected'):'',r.flag?'⚑':''].filter(Boolean).join(' · ')];
     const label=tr('✎ 手选　V 验证　⚑ 问题标记　表格可左右滑动。','✎ manual　V probe　⚑ flagged　Scroll sideways for details.');
     const fields=t(['序号|牌面|参照牌|选择|应放|当时规则|真实|显示|用时|猜测|标记','Turn|Card|Previous|Choice|Expected|Rule|Actual|Shown|Time|Guess|Notes']).split('|');
-    return section(tr('逐张核对 · 含验证和问题标记','All cards · including probes and flags'),'<small>'+label+'</small>'+gridTable(fields,s.rows.map(line)));
+    return section(tr('逐张核对 · 含验证和问题标记','All cards · including probes and flags'),'<small>'+label+'</small><div class="audit-log">'+gridTable(fields,s.rows.map(line))+'</div>');
   }
   const timeline=s.rows.map(r=>{
     const label=(r.verify?'V · ':'#')+r.turn+' '+cardText(r.card)+' '+rule(r.rule)+' '+msText(r.rt);

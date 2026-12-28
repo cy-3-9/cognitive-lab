@@ -363,7 +363,7 @@ const GAME = {
 };
 
 function storyPrompt(x){
-  return tr('我在做五感故事练习。请逐一指出我用了哪些指定名词，哪些没有写到，再看它们是否自然地融入故事，并举例说明哪些视觉、听觉、嗅觉、味觉或触觉细节让场景更鲜活。无需凑齐五感。请引用原句，指出一处亮点和一处值得改进的地方，给一个具体改写示例。保留我的语气。\n指定词语：','I wrote a sensory story. Note which assigned nouns appear and which are missing, then check how naturally they fit the story and which details of sight, sound, smell, taste or touch bring it to life. There is no need to include all five. Quote one strength and one line to improve. Suggest one specific revision in my voice.\nWords: ')+x.prompts.join(' · ')+tr('\n故事原文：\n','\nStory:\n')+x.story;
+  return tr('我在做五感故事练习。请逐一指出我用了哪些指定名词，哪些没有写到，再看它们是否自然地融入故事，并举例说明哪些视觉、听觉、嗅觉、味觉或触觉细节让场景更鲜活。我想尽量写齐五感。若有遗漏，请结合故事建议在哪里补一笔最自然。请引用原句，指出一处亮点和一处值得改进的地方，给一个具体改写示例。保留我的语气。\n指定词语：','I wrote a sensory story. Note which assigned nouns appear and which are missing, then check how naturally they fit the story and which details of sight, sound, smell, taste or touch bring it to life. I aim to include all five senses. If one is missing, suggest where to add it naturally. Quote one strength and one line to improve. Suggest one specific revision in my voice.\nWords: ')+x.prompts.join(' · ')+tr('\n故事原文：\n','\nStory:\n')+x.story;
 }
 function storyView(x){
   return '<div class="saved-story"><div class="samples">'+x.prompts.map(w=>chip(esc(w))).join('')+'</div><blockquote>'+esc(x.story)+'</blockquote>'+

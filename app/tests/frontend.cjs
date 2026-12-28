@@ -49,6 +49,64 @@ async function smallControls(p,selector){
    await p.close();
   }
   console.log('PASS language button accessible names');
+  {
+   const p=await browser.newPage({viewport:{width:1280,height:771}});
+   await p.goto(url);
+   const version=require('../package.json').version;
+   assert.equal(await p.evaluate(()=>APP_VERSION),version);
+   assert.deepEqual(await p.evaluate(v=>[...document.querySelectorAll('script[src],link[rel=stylesheet]')]
+    .map(node=>new URL(node.src||node.href)).filter(u=>u.searchParams.get('v')!==v).map(u=>u.pathname),version),[]);
+   const ring=()=>p.locator('.theme-select').evaluate(el=>getComputedStyle(el).outlineStyle);
+   for(const choice of ['light','dark','system']){
+    await p.click('#theme');await p.selectOption('#theme',choice);
+    assert.equal(await ring(),'none','pointer selection should not leave a theme outline');
+   }
+   await p.keyboard.press('Tab');await p.focus('#theme');
+   assert.equal(await ring(),'solid','keyboard users need a visible focus indicator');
+   await p.click('[data-page="nback"]');await p.waitForSelector('#nb-level');
+   assert.equal(await p.isVisible('#sidebar'),false);
+   const top=await p.locator('.lab').boundingBox();
+   await p.mouse.move(560,2);await p.waitForSelector('#sidebar.revealed');
+   assert.deepEqual(await p.locator('.lab').boundingBox(),top);
+   await p.mouse.move(560,340);await p.waitForTimeout(500);
+   assert.equal(await p.isVisible('#sidebar'),true);
+   await p.waitForSelector('#sidebar',{state:'hidden'});
+   assert.deepEqual(await p.locator('.lab').boundingBox(),top);
+   await p.close();
+  }
+  console.log('PASS desktop theme, keyboard focus and navigation on entry without scrolling');
+  {
+   const p=await browser.newPage({viewport:{width:1280,height:771},hasTouch:true});
+   await p.goto(url);
+   for(const width of [1280,390]){
+    await p.setViewportSize({width,height:width===390?844:771});
+    for(const id of ['cards','schulte','stroop','nback','recall','logic','story']){
+     await p.locator('main [data-page="'+id+'"]').first().click();
+     const gap=await p.evaluate(()=>{
+       const top=document.querySelector('#stage details').getBoundingClientRect().top;
+       const buttons=[...document.querySelectorAll('#stage button')].map(b=>b.getBoundingClientRect())
+         .filter(b=>b.height&&b.bottom<=top+1);
+       return top-Math.max(...buttons.map(b=>b.bottom));
+     });
+     assert.ok(gap>=16&&gap<=28,id+' divider gap at '+width+'px: '+gap);
+     await p.goBack();await p.waitForSelector('#gallery');
+    }
+   }
+   await p.setViewportSize({width:1280,height:771});
+   await p.click('main [data-page="stroop"]');await p.mouse.move(580,2);
+   for(const target of ['#language','nav [data-page="history"]','nav [data-page="about"]']){
+    await p.click(target);
+    assert.ok(await p.isVisible('#sidebar'),target+' closes menu too early');
+   }
+   await p.waitForTimeout(2050);assert.ok(await p.isVisible('#sidebar'),'pointer still over menu');
+   await p.mouse.move(560,360);await p.waitForTimeout(400);assert.ok(await p.isVisible('#sidebar'));
+   await p.waitForSelector('#sidebar',{state:'hidden'});
+   await p.setViewportSize({width:390,height:844});
+   await p.tap('#menu-handle');await p.tap('#language');await p.tap('nav [data-page="history"]');
+   await p.waitForTimeout(500);assert.ok(await p.isVisible('#sidebar'));
+   await p.waitForSelector('#sidebar',{state:'hidden'});await p.close();
+  }
+  console.log('PASS seven setup dividers and menu persistence across language and page changes');
   for(const width of [320,390]){
    const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});
    const p=await context.newPage();await p.goto(url);await p.locator('[data-page="cards"]').first().tap();await p.locator('[data-do="quick0"]').tap();
@@ -67,15 +125,16 @@ async function smallControls(p,selector){
    const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await p.goto(url);
    await p.locator('[data-page="cards"]').first().tap();await p.locator('#configure>summary').tap();
    assert.deepEqual(await smallControls(p,'button,a.button,a.back,select,input:not([type="checkbox"])'),[],'card config touch targets');
-   await p.locator('[data-page="home"]').first().tap();await p.locator('[data-page="schulte"]').first().tap();await p.locator('[data-do="start"]').tap();
+   await p.tap('#menu-handle');await p.locator('[data-page="home"]').first().tap();await p.locator('[data-page="schulte"]').first().tap();await p.locator('[data-do="start"]').tap();
    assert.deepEqual(await smallControls(p,'button'),[],'Schulte touch targets');
-   p.once('dialog',d=>d.accept());await p.locator('[data-do="leave"]').tap();await p.locator('[data-page="home"]').first().tap();
+   p.once('dialog',d=>d.accept());await p.locator('[data-do="leave"]').tap();await p.tap('#menu-handle');await p.locator('[data-page="home"]').first().tap();
+   await p.waitForSelector('#gallery');
    const languageHeight=await p.locator('#language').evaluate(el=>el.getBoundingClientRect().height);assert.ok(languageHeight>=44,'language button touch height');
    await p.locator('[data-page="cards"]').first().tap();await p.locator('[data-do="quick0"]').tap();
    const left=await p.evaluate(()=>{const s=loadLocal(cardSlot);return Sorting.left(s.rule,s.card,s.previous);});await p.keyboard.press(left?'ArrowLeft':'ArrowRight');
    await p.locator('[data-do="end"]').tap();await p.locator('[data-do="confirm"]').tap();await p.waitForSelector('.result');
    for(const height of await p.locator('.report-nav a').evaluateAll(links=>links.map(a=>a.getBoundingClientRect().height)))assert.ok(height>=44,'report navigation touch height');
-   await p.locator('[data-page="home"]').first().tap();await p.locator('[data-page="nback"]').first().tap();
+   await p.tap('#menu-handle');await p.locator('[data-page="home"]').first().tap();await p.locator('[data-page="nback"]').first().tap();
    assert.equal(await p.locator('#audio-msg').getAttribute('role'),'status');
    assert.equal(await p.locator('#nb-cue').count(),0,'letter presentation modes must be removed');
    assert.match(await p.locator('[data-do="listen"]').innerText(),/试听声音|Test sound/);
@@ -115,7 +174,7 @@ async function smallControls(p,selector){
    const fresh=await p.evaluate(()=>loadLocal(cardSlot));assert.notEqual(fresh.seed,replay.seed);
    assert.equal(fresh.cfg.replay,false);assert.deepEqual(fresh.cfg.ids,replay.cfg.ids);
    await p.keyboard.press('ArrowRight');await p.click('[data-do="end"]');await p.click('[data-do="confirm"]');
-   await p.click('[data-page="history"]');
+   await p.click('#menu-handle');await p.click('[data-page="history"]');
    const summaries=p.locator('#record-list > details > summary');
    await summaries.nth(0).click();await summaries.nth(1).click();
    await p.click('[href="#record-1-report-log"]');
@@ -125,7 +184,7 @@ async function smallControls(p,selector){
   }
   {
    const p=await browser.newPage();await p.goto(url);
-   const go=async()=>{await p.click('[data-page="home"]');await p.click('[data-page="cards"]');};
+   const go=async()=>{if(await p.isVisible('#menu-handle'))await p.click('#menu-handle');await p.click('[data-page="home"]');await p.click('[data-page="cards"]');};
    await go();await p.click('#configure>summary');await p.click('[data-do="level4"]');await p.click('[data-do="clear"]');
    assert.ok(await p.isDisabled('[data-do="start"]'));await go();
    assert.equal(await p.locator('[data-do="repeat-last"]').count(),0);
@@ -228,7 +287,7 @@ async function smallControls(p,selector){
     await p.selectOption('#nb-level','2');await p.click('[data-do="start"]');
     await p.waitForSelector('[data-do="audio-wait"]',{timeout:8000});assert.equal(await p.isDisabled('#nb-level'),true);
     failed=false;await p.click('[data-do="audio-wait"]');
-    await p.waitForSelector('.nb-session',{timeout:8000});
+    await p.waitForSelector('.nb-session .nb-grid .on',{timeout:8000});
     assert.ok(requests>=2);
     const first=await p.evaluate(()=>[...document.querySelectorAll('.nb-grid span')].indexOf(document.querySelector('.nb-grid .on')));
     assert.equal(first,await p.evaluate(()=>NBack.generate(Random.create('audit-retry'),2,true)[0].p));

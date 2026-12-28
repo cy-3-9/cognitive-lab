@@ -12,19 +12,25 @@ Cognitive Lab started with that card game. It now includes seven short experimen
 
 Open **Rule Switch → Tutorial & short rounds** for a guided 16-card game. Use the arrow keys or tap a side. If a red three went left, a black three can test whether color mattered.
 
-In **Practice**, you can pick a card to test a hunch and record your guess before the next switch. **Experiment** saves the explanation for the end. The report shows where the rule changed, which cards helped distinguish it and how long you took to adapt.
+In **Practice**, pick a card to test a hunch. The guess menu lists this round’s rules first. If you type a guess, it takes precedence until you clear the text. **Experiment** saves the explanation for the end. The report shows where the rule changed, which cards helped distinguish it and how long you took to adapt.
 
 ## Pick your next experiment
 
 | Experiment | What you do |
 | --- | --- |
 | **Rule Switch** | Discover a sorting rule from feedback. Try a different explanation when the pattern breaks. Inspired by the Wisconsin Card Sorting Test. |
-| **Schulte Table** | Find numbers or letters in order on a 3×3 to 10×10 grid. Try alternating red and black, then review time and misses for each target. |
+| **Schulte Table** | Find numbers or letters in order on a 3×3 to 10×10 grid. Try alternating red and black, then compare time and misses with recent rounds on this device using the same settings and input method. |
 | **Stroop Effect** | Read the word or pick its ink color. Choose 4, 6 or 8 colors and a 60- or 120-second round. |
-| **Dual N-Back** | Compare a position, a sound or both with a cue 1–7 steps earlier. Try the four-step demo before your first round. |
+| **Dual N-Back** | Compare a position, a sound or both with a cue 1–7 steps earlier. Play the first pair in the four-step demo when ready. The training screen stays still and silent for two seconds before the first cue. |
 | **False Memory** | Study 6, 12, 24 or 48 words. See which familiar-sounding words you remember despite never seeing them. |
 | **Guess the Rule** | Test sets of three numbers. Can you find a counterexample to your first guess? |
 | **Five-Sense Story** | Draw 3, 5 or 7 nouns or noun phrases from a bank of 144. Combine everyday objects, different eras or imaginary worlds in one scene. |
+
+## Finding your way around
+
+Open an experiment and the navigation bar folds away. Tap the top-right menu or move your pointer to the top edge to bring it back. You can switch languages, visit My archive or open About without reopening the menu. It stays visible while you hover and closes shortly after you move away or finish tapping.
+
+Use Back to go up one level. Returning to Explore restores your place in the list.
 
 ## Play offline
 

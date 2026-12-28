@@ -1,8 +1,12 @@
+.inner-page #sidebar:not(.revealed){display:none}
+#menu-handle:not([hidden]){position:fixed;right:8px;top:0;width:44px;height:44px;z-index:12;color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:0 0 12px 12px;font-size:19px;box-shadow:0 4px 12px #0002}
+#sidebar.revealed{position:fixed;inset:0 0 auto;z-index:13;background:var(--bg);box-shadow:0 0 0 100vw var(--bg);clip-path:inset(0 -100vw -1px)}
+body:has(.live,.nb-session,.stroop-live,.recall-live) #menu-handle{display:none}
 .theme-select{display:flex;align-items:center;gap:4px;position:relative;color:var(--dim);cursor:pointer}
 .theme-select select{background:transparent;border:none;font-size:14px;padding:0 2px;cursor:pointer;min-height:44px;color:inherit}
 .theme-select option{background:var(--panel);color:var(--text)}
-.theme-select:focus-within{outline:2px solid var(--accent);border-radius:8px}
-.theme-select select:focus-visible{outline:none}
+:root[data-keyboard] .theme-select:focus-within{outline:2px solid var(--accent);border-radius:8px}
+.theme-select select:focus{outline:none}
 .tools a{display:flex;min-height:44px}
 .skills{color:var(--dim);font-size:13px;letter-spacing:.04em}
 .hero .skills{color:#abdecd;margin-top:10px;font-size:14px}
@@ -16,11 +20,11 @@
 .round-nav>[data-do=exit-round]{padding-inline:0}
 .nb-grid span:not(.nb-center){background:#293e52;border-color:#466581}
 .nb-grid span.on{background:#92d6ff;border-color:#d4edff;color:#132d40}
-.board-size button:enabled:hover{background:#24363c;border-color:var(--accent)}
-.board-size:is(.tiles,.blocks) button:enabled:hover{background:var(--tone);border-color:var(--text)}
-.board-size.blocks button.red:enabled:hover{background:#bd2032}
-.board-size.blocks button.black:enabled:hover{background:#090d11}
-.board-size:not(.blocks) button:is(.red,.black):enabled:hover{background:#fff}
+@media(hover:hover) and (pointer:fine){:root:not([data-touch]) .board-size button:enabled:hover{background:#24363c;border-color:var(--accent)}}
+@media(hover:hover) and (pointer:fine){:root:not([data-touch]) .board-size:is(.tiles,.blocks) button:enabled:hover{background:var(--tone);border-color:var(--text)}}
+@media(hover:hover) and (pointer:fine){:root:not([data-touch]) .board-size.blocks button.red:enabled:hover{background:#bd2032}}
+@media(hover:hover) and (pointer:fine){:root:not([data-touch]) .board-size.blocks button.black:enabled:hover{background:#090d11}}
+@media(hover:hover) and (pointer:fine){:root:not([data-touch]) .board-size:not(.blocks) button:is(.red,.black):enabled:hover{background:#fff}}
 @media(max-width:1000px){
  #sidebar{gap:18px}
  .tools{gap:8px}
@@ -60,7 +64,7 @@
 [data-theme=light] .board-size:is(.classic,.color,.circle) button:not(.red,.black){background:#fbfdfe;color:var(--text)}
 [data-theme=light] .board-size.color button:not(.red,.black){color:var(--ink)}
 [data-theme=light] .board-size.tiles button{background:var(--tone);color:#10171b}
-[data-theme=light] .board-size:not(.blocks,.tiles) button:enabled:hover{background:#eef8f6;border-color:var(--accent)}
+@media(hover:hover) and (pointer:fine){:root[data-theme=light]:not([data-touch]) .board-size:not(.blocks,.tiles) button:enabled:hover{background:#eef8f6;border-color:var(--accent)}}
 [data-theme=light] .board-size.dot:not(.blocks):after{background:#008b86;opacity:.6}
 [data-theme=light] :is(.pace strong,.audit .report-weak small,.audit .report-weak){color:#884705}
 [data-theme=light] .pace-bar .on{background:#bb6800}
@@ -71,7 +75,7 @@
 [data-theme=light] dialog::backdrop{background:#23394366}
 [data-theme=light] .hero .hero-cta .button.primary:enabled{background:#82efc7;color:#0b3025}
 [data-theme=light] .hero .hero-cta .button.primary:enabled:hover{background:#abffdf}
-[data-theme=light] .board-size.color button:enabled:hover:not(.red,.black){border-color:var(--accent);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){:root[data-theme=light]:not([data-touch]) .board-size.color button:enabled:hover:not(.red,.black){border-color:var(--accent);color:var(--ink)}}
 [data-theme=light] .board-size.blocks:not(.odd).dot:after{background:#196960}
 [data-theme=light] :focus-visible{outline-color:#126baf}
 .experiment:has(.result,.round-nav)>.back{display:none}
