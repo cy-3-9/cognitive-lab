@@ -41,6 +41,9 @@
 }
 @media(min-width:661px) and (max-width:860px){.inner-page #sidebar .brand em{display:none}}
 @media(min-width:661px) and (max-width:720px){#sidebar{column-gap:14px!important}}
+@media(pointer:coarse){
+ #menu-handle::before{content:"";position:absolute;inset:-4px}
+}
 #menu-handle.floating:not([hidden]){right:8px;top:6px;background:var(--panel);box-shadow:0 2px 8px #0001}
 #menu-handle[aria-expanded=true]:not([hidden]){right:max(4%,calc((100% - var(--width))/2));top:21px;background:none;box-shadow:none;font-size:28px}
 @media(max-width:660px){#menu-handle[aria-expanded=true]:not([hidden]){top:62px}}
@@ -87,6 +90,17 @@ body:has(.live,.nb-session,.stroop-live,.recall-live,.round-nav) #menu-handle{di
  .theme-select select{position:absolute;inset:0;width:100%;opacity:0}
 }
 @media(max-width:720px){#sidebar{gap:4px 0}}
+@media(pointer:coarse) and (orientation:portrait) and (min-width:740px) and (max-width:1100px){
+ #sidebar{height:96px}
+ #sidebar nav button{font-size:17px}
+ #sidebar nav{gap:clamp(16px,2.8vw,30px)}
+ #menu-handle[aria-expanded=true]:not([hidden]){top:26px}
+ .nb-session .nb-grid{width:min(88vw,100svh - 220px,800px)}
+ .stroop-live>*{width:min(94%,820px)}
+ .stroop-live .ink-choices{max-width:820px;gap:16px}
+ .stroop-live .ink-choices .button{min-height:clamp(84px,10svh,124px);font-size:21px}
+ .stroop-live .turn-feedback,.stroop-live .stimulus-line{font-size:17px}
+}
 @media(max-width:445px){
  .tools{gap:0}
  .tools a{border:none;padding:0;justify-content:center;min-width:40px}

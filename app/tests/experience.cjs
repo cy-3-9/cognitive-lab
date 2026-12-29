@@ -183,7 +183,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      for(const [n,look,theme] of [[5,'tiles','light'],[4,'color','light'],[3,'classic','dark'],[9,'color','dark'],[10,'tiles','dark']]){
        await pickTheme(p,theme);await p.selectOption('#schulte-size',String(n));
        await p.selectOption('#look',look);await p.check('#dot');await act(p,'start');
-       for(const [width,height] of [[320,568],[568,320],[1215,732],[1536,732],[1366,768]]){
+       for(const [width,height] of [[320,568],[568,320],[820,1180],[1024,1366],[1180,820],[1215,732],[1536,732],[1366,768]]){
          await p.setViewportSize({width,height});
          await p.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth+1);
          const b=await p.locator('#table-board').boundingBox(),t=await p.locator('#target').boundingBox();
@@ -209,13 +209,39 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
    }
    console.log('PASS themes, exit before first card, optional report, Schulte palettes, dot and target placement');
    {
+     const p=await page();await p.goto(url);await go(p,'stroop');
+     await act(p,'kind-fixed');await act(p,'less');
+     assert.ok(await p.isDisabled('[data-do=less]'));
+     for(let i=0;i<6;i++)await act(p,'more');
+     assert.ok(await p.isDisabled('[data-do=more]'));
+     for(let i=0;i<6;i++)await act(p,'less');
+     await act(p,'start');
+     for(let i=0;i<10;i++){
+       await p.waitForSelector('.stroop-word:not(.ink-response)');
+       await p.evaluate(()=>{
+         const word=document.querySelector('.stroop-word').textContent;
+         const b=document.querySelector('.ink-choices [aria-label="'+word+'"]');
+         b.click();b.click();
+       });
+     }
+     await p.waitForSelector('.result');
+     const data=await p.evaluate(()=>{
+       const r=normalizeRecord(records[0]),a=r.extra.answers;
+       const legacy={...r,mode:'zh-clock-word-4-60',duration:60000,extra:{...r.extra,format:2,seconds:60}};
+       return [r.value,a.length,a.filter(v=>v.same).length,r.duration===Math.round(a.reduce((s,v)=>s+v.time,0)),validStroop(legacy),validStroop({...r,duration:r.duration+4000})];
+     });
+     assert.deepEqual(data,[10,10,5,true,true,false]);
+     await p.close();
+   }
+   console.log('PASS fixed trials, repeated input, timing and legacy Stroop records');
+   {
      const p=await page();await p.goto(url);
      await p.evaluate(()=>{const now=performance.now.bind(performance);window.offset=0;performance.now=()=>now()+window.offset;});
-     for(const [size,mode,seconds] of [[4,'word',60],[6,'ink',60],[8,'word',120],[8,'ink',60]]){
+     for(const [size,mode,seconds] of [[4,'word',30],[6,'ink',60],[8,'word',120],[8,'ink',60]]){
        await go(p,'home');await go(p,'stroop');await act(p,'rule-'+mode);await act(p,'size-'+size);await act(p,'seconds-'+seconds);
-       assert.equal(await p.locator('.pick [aria-pressed=true]').count(),3);
+       assert.equal(await p.locator('.pick [aria-pressed=true]').count(),4);
        await act(p,'start');const choices=p.locator('.ink-choices button');
-       assert.deepEqual((await choices.allTextContents()).map(s=>s.trim()[0]),['红','蓝','绿','黄','紫','粉','黑','橙'].slice(0,size));
+       assert.deepEqual(await choices.evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-label')[0])),['红','蓝','绿','黄','紫','粉','黑','橙'].slice(0,size));
        for(const [width,height] of [[320,568],[568,320],[844,390],[1366,768],[390,844]]){
          await p.setViewportSize({width,height});
          await p.waitForFunction(()=>[...document.querySelectorAll('.stroop-live button,.stroop-word')].every(el=>{
@@ -226,9 +252,14 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
          assert.ok(boxes.every(([w,h])=>Math.abs(w-boxes[0][0])<=1&&h===boxes[0][1]&&h>=44),JSON.stringify(boxes));
        }
        for(let i=0;i<size*2;i++){
-         const k=await p.evaluate(mode=>[...document.querySelectorAll('.ink-choices button')].findIndex(b=>
-           mode==='word'?b.textContent.trim()[0]===document.querySelector('.stroop-word').textContent[0]:
-             getComputedStyle(b.querySelector('i')).backgroundColor===getComputedStyle(document.querySelector('.stroop-word')).color),mode);
+         const k=await p.evaluate(mode=>{
+           const el=document.querySelector('.stroop-word'),probe=document.createElement('span');
+           return [...document.querySelectorAll('.ink-choices button')].findIndex((b,j)=>{
+             probe.style.color=stroopColors()[j][1];
+             if(mode==='word')return !b.textContent&&getComputedStyle(b).backgroundColor===probe.style.color&&b.getAttribute('aria-label')===el.textContent;
+             return !b.querySelector('i')&&b.textContent===stroopColors()[j][0]+'色'&&probe.style.color===getComputedStyle(el).color;
+           });
+         },mode);
          assert.ok(k>=0);await p.keyboard.press(String(1+(i===0?(k+1)%size:k)));
        }
        // A press after the deadline must not score, even before the timer fires.
@@ -240,11 +271,11 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      }
      await act(p,'repeat-stroop');assert.equal(await p.locator('.ink-choices button').count(),8);
      p.once('dialog',d=>d.accept());await act(p,'stop-stroop');await go(p,'history');await p.locator('#record-list>details>summary').first().click();
-     await p.waitForSelector('#record-list table',{state:'attached'});assert.equal(await p.locator('#record-list tbody tr').count(),2);
+     await p.waitForSelector('#record-list table',{state:'attached'});assert.equal(await p.locator('#record-list table').first().locator('tbody tr').count(),2);
      assert.equal(await p.locator('#chart .first-round').count(),1);
      await p.close();
    }
-   console.log('PASS two Stroop rules, 4/6/8 colors, equal buttons, 60/120 s deadlines and archive');
+   console.log('PASS two Stroop rules, 4/6/8 colors, equal buttons, 30/60/120 s deadlines and archive');
    {
      const p=await page();await p.goto(url);
      await p.evaluate(()=>{Random.newSeed=()=>'4';const slow=window.setTimeout;window.setTimeout=(f,t,...a)=>slow(f,t===1400||t===1000?5:t,...a);});
@@ -338,9 +369,16 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      assert.equal(await p.locator('.nb-session .choice-row button').count(),1);
      if(cue==='position')assert.equal(await p.innerText('.nb-center'),'');
      else assert.equal(await p.locator('.nb-grid').count(),0);
-     await p.waitForSelector('.nb-session .choice-row button:enabled');await p.keyboard.press(key);
+     await p.waitForSelector('.nb-session .choice-row button:enabled');
+     await p.evaluate(k=>{
+       document.dispatchEvent(new KeyboardEvent('keydown',{key:k}));
+       const b=document.querySelector('.nb-session .choice-row button');
+       b.click();
+       if(b.getAttribute('aria-pressed')!=='true')throw Error('second press cancelled the choice');
+     },key);
      await p.waitForSelector('.result');
      const result=await p.evaluate(()=>[records[0].extra.cue,records[0].extra.pace,records[0].extra.stats.length,sounds.length]);
+     assert.equal(await p.evaluate(k=>records[0].extra.trials.filter(t=>t[k]).length,cue==='position'?'mp':'ml'),1);
      assert.deepEqual(result,[cue,pace,1,cue==='position'?0:21]);await p.close();
    }
    console.log('PASS single-channel N-back, blank outer-grid center, separate scoring and sound');

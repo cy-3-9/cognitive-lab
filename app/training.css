@@ -105,7 +105,7 @@ dialog .button{font-size:14px;padding:8px}
 .vision{background:var(--bg);padding:10px;align-items:center;--top:24px}
 main.experiment:has(.live.vision){max-width:none}
 /* Reserve equal margins on both sides. Only the right margin has controls. */
-@media(min-width:801px), (min-width:541px) and (orientation:landscape){
+@media(min-width:801px) and (not (pointer:coarse)), (min-width:1101px), (min-width:541px) and (orientation:landscape){
   .live.vision{--rail:clamp(126px,17vw,210px);--inset:clamp(10px,2vw,36px);display:grid;gap:0;grid-template-columns:1fr min(100svh - var(--top),100% - 2 * (var(--rail) + var(--inset))) 1fr}
   .vision .board-size{grid-column:2;grid-row:1;width:100%}
   .vision .table-side{grid-column:3;grid-row:1;width:var(--rail);margin-left:var(--inset)}
@@ -157,7 +157,7 @@ main.experiment:has(.live.vision){max-width:none}
 .plots>div{padding:12px;background:#101719;border-radius:10px;min-height:100px;font-size:14px}
 .plots svg{width:100%;display:block}
 .plots circle:hover:where(:not([data-touch] *)){r:6px}
-@media(max-width:800px) and (orientation:portrait), (max-width:540px){
+@media(max-width:800px) and (orientation:portrait), (max-width:1100px) and (orientation:portrait) and (pointer:coarse), (max-width:540px){
   .live.vision{flex-direction:column;--top:156px;gap:12px;justify-content:center}
   .table-side{width:min(100%,520px);grid-template-columns:1fr auto;gap:8px;align-items:center}
   .find-label,.table-stats{display:flex;align-items:center;gap:10px}
@@ -171,5 +171,19 @@ main.experiment:has(.live.vision){max-width:none}
   .table-stats{display:flex;justify-content:space-evenly;align-items:center}
   .vision #clock{font-size:15px}
   .vision #target{font-size:34px}
+}
+@media(pointer:coarse) and (orientation:portrait) and (min-width:700px) and (max-width:1100px){
+  .live.vision{--top:180px;padding:18px;gap:22px}
+  .vision .table-side{width:min(100%,760px);gap:14px}
+  .vision #target{font-size:44px}
+  .vision #clock,.vision .table-stats,.vision .table-controls .button{font-size:17px}
+  .vision .table-controls .button{min-height:50px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:520px) and (min-width:541px){
+  .live.vision{
+    min-height:100dvh;align-content:center;
+    padding-inline:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+    grid-template-columns:1fr min(100dvh - 20px,100% - 2 * (var(--rail) + var(--inset))) 1fr
+  }
 }
 @media(pointer:coarse){.strip .button{min-height:44px}}

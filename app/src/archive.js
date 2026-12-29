@@ -237,7 +237,7 @@ function detail(r,prefix=''){
   if(r.id==='recall'&&x?.study)return recallSummary(x);
   if(r.id==='logic'&&x?.puzzle)return logicSummary(x);
   if(r.id==='story'&&x.format===2)return storyView(x);
-  if(r.id==='stroop'&&x.format===2)return stroopResult(x);
+  if(r.id==='stroop'&&[2,3].includes(x.format))return stroopResult(x);
   if(r.id==='stroop'&&Array.isArray(x?.answers)&&x.answers.every(a=>a.target!=null))return stroopSummary(x.answers,r.mode);
   if(r.id==='schulte'&&x?.config)return tableResult(x,r.duration);
   if(r.id==='story')return '<p>'+x.prompts.map(esc).join(' · ')+' / '+x.senses.map(j=>t(LAB_DATA.senses[j])).join(' · ')+'</p><blockquote>'+esc(x.story)+'</blockquote>';
@@ -250,7 +250,7 @@ function briefMode(r){
     return [c.n+'×'+c.n,c.kind!=='numbers'&&label('kind'),c.order!=='up'&&label('order'),c.shuffle&&tr('洗牌','Shuffle'),c.dot&&tr('中心点','Dot')].filter(Boolean).join(' ');
   }
   if(r.id==='nback'&&x?.protocol===2)return x.n+'-back '+nbackLabel(x.cue)+' '+(x.pace||(x.adaptive?3:2.5))+'s';
-  if(r.id==='stroop'&&x?.format===2)return [x.rule==='word'?tr('读字','Word'):tr('辨色','Ink'),x.size+tr('色',' colors'),x.seconds+'s'].join(' ');
+  if(r.id==='stroop'&&[2,3].includes(x?.format))return [x.rule==='word'?tr('读字','Word'):tr('辨色','Ink'),x.size+tr('色',' colors'),fixedStroop(x)?x.count+tr('题',' trials'):x.seconds+'s'+(x.format===2?tr(' 旧版',' legacy'):'')].join(' ');
   if(x?.session)return [playTitle(x.session.cfg),cardStage(x.session.cfg)].join(' ');
   return modeName(r);
 }
@@ -353,7 +353,7 @@ function historyPage(){
 function recentTrend(rows){
   const last=rows.at(-1),id=last.id;
   if(id==='story')return '<p>'+tr('展开下方的作品，重读或复制原文。','Open a story below to read or copy it.')+'</p>';
-  const seconds=id==='schulte',count=id==='stroop'&&last.extra?.format===2;
+  const seconds=id==='schulte',count=id==='stroop'&&[2,3].includes(last.extra?.format);
   const title=seconds?tr('用时 · 越短越快','Time · lower is faster'):count?tr('答对题数','Correct answers'):
     id==='logic'?tr('猜中 / 未猜中','Correct / incorrect'):id==='nback'&&last.extra?.protocol===2?tr('平衡正确率','Balanced accuracy'):tr('正确率','Accuracy');
   const max=seconds||count?Math.max(1,...rows.map(r=>r.value)):100;

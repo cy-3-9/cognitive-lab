@@ -221,7 +221,11 @@ assert.equal(nback.value,0);assert.equal(nback.extra.protocol,2);assert.equal(nb
    for(let i=0;i<16;i++){
      const answer=await p.evaluate(meaning=>{
        const word=document.querySelector('.stroop-word'),buttons=[...document.querySelectorAll('.choice-row button')];
-       return buttons.findIndex(b=>meaning?b.innerText.includes(word.innerText):getComputedStyle(b.querySelector('i')).backgroundColor===getComputedStyle(word).color);
+       const probe=document.createElement('span');
+       return buttons.findIndex((b,j)=>{
+         if(meaning)return b.ariaLabel===word.innerText||b.getAttribute('aria-label')===word.innerText;
+         probe.style.color=stroopColors()[j][1];return probe.style.color===getComputedStyle(word).color;
+       });
      },mode==='word');
      assert.ok(answer>=0);await press(String(answer+1));
    }

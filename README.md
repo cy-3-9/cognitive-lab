@@ -1,6 +1,6 @@
 # Cognitive Lab
 
-**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.5/cognitive-lab-2.3.5.zip)
+**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.6/cognitive-lab-2.3.6.zip)
 
 A red three goes left. Did it go left because it was red, odd, or below seven? The next card might tell you. A few cards later, the rule might change.
 
@@ -20,11 +20,20 @@ In **Practice**, pick a card to test a hunch. The guess menu lists this round’
 | --- | --- |
 | **Rule Switch** | Discover a sorting rule from feedback. Try a different explanation when the pattern breaks. Inspired by the Wisconsin Card Sorting Test. |
 | **Schulte Table** | Find numbers or letters in order on a 3×3 to 10×10 grid. Try alternating red and black, then compare time and misses with recent rounds on this device using the same settings and input method. |
-| **Stroop Effect** | Read the word or pick its ink color. Choose 4, 6 or 8 colors and a 60- or 120-second round. |
-| **Dual N-Back** | Compare a position, a sound or both with a cue 1–7 steps earlier. Play the first pair in the four-step demo when ready. The training screen stays still and silent for two seconds before the first cue. |
+| **Stroop Effect** | Match the word to a color block or the ink to a color name. Try 4, 6 or 8 colors for 30, 60 or 120 seconds, or complete 10–70 trials. Compare speed and accuracy on matching and conflicting trials. |
+| **Dual N-Back** | Compare a position, a sound or both with a cue 1–7 steps earlier. Play the first pair in the four-step demo when ready. The first cue follows two quiet seconds. Responses are final in training. Only the demo allows changes. |
 | **False Memory** | Study 6, 12, 24 or 48 words. See which familiar-sounding words you remember despite never seeing them. |
 | **Guess the Rule** | Test sets of three numbers. Can you find a counterexample to your first guess? |
 | **Five-Sense Story** | Draw 3, 5 or 7 nouns or noun phrases from a bank of 144. Combine everyday objects, different eras or imaginary worlds in one scene. |
+
+### Try the Stroop challenge
+
+When RED appears in blue, **read the word** by choosing the red block, or **choose the ink** by selecting the label BLUE. Keys 1 through 8 map to red, blue, green, yellow, purple, pink, black and orange. Only the colors in play are active.
+
+- **Timed** rounds advance immediately. See how many you can get right before time runs out.
+- **Fixed count** starts at 20 trials and adjusts in steps of 10. The brief feedback after each response is excluded from your time.
+
+Mean reaction time uses correct answers only. Expand the trial history to see each word, ink, choice and time. Because the answer cues have changed, the archive tracks earlier versions separately.
 
 ## Finding your way around
 

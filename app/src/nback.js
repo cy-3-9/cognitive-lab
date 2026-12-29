@@ -257,8 +257,8 @@ GAME.nback=function(ctx,initial){
       ctx.el.querySelector('[data-do=demo]').hidden=cue!=='dual';
       ctx.el.querySelector('.nb-keys').innerHTML=(visual?'<span><kbd>A</kbd> '+tr('位置相同','Same position')+'</span>':'')+
         (audible?'<span><kbd>L</kbd> '+tr('声音相同','Same sound')+'</span>':'');
-      $('nb-hint').textContent=cue==='dual'?tr('两项都相同就都按，都不同就不按。再按一次可撤回。','Mark both if both match, neither if neither does. Press again to undo.'):
-        tr('相同才按，不同就等下一步。再按一次可撤回。','Press only for a match. Press again to undo.');
+      $('nb-hint').textContent=cue==='dual'?tr('两项都相同就都按，都不同就不按。按下即记录，不可撤回。','Mark both if both match, neither if neither does. Each response is final.'):
+        tr('相同才按，不同就等下一步。按下即记录，不可撤回。','Press only for a match. Each response is final.');
       n=Number($('nb-level').value);
       $('nb-title').textContent=n+'-back';
       $('nb-level-help').textContent=adaptive?
@@ -293,9 +293,12 @@ GAME.nback=function(ctx,initial){
     const buttons=[session.querySelector('[data-do="pos"]'),session.querySelector('[data-do="letter"]')];
     function mark(idx){
       const button=buttons[idx];
-      if(!button||button.disabled)return;
-      marks[idx]=!marks[idx];
-      button.setAttribute('aria-pressed',String(marks[idx]));
+      if(!button||button.disabled||marks[idx])return;
+      marks[idx]=true;
+      const step=marks;
+      button.setAttribute('aria-pressed','true');
+      if(document.documentElement.dataset.touch)button.blur();
+      ctx.later(()=>{if(marks===step)button.setAttribute('aria-pressed','false');},110);
     }
     ctx.bind({pos:()=>mark(0),letter:()=>mark(1),'nb-leave':()=>{
       if(session.hasAttribute('data-waiting')||ctx.askExit())navigate('nback',true,{n,adaptive});

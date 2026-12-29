@@ -91,10 +91,10 @@ const Navigation=(()=>{
   function backToTop(){
     stopScroll();
     const y=scrollY,start=performance.now();
-    const duration=y<2*innerHeight?300:y<5*innerHeight?400:500;
+    const duration=y<2*innerHeight?350:y<5*innerHeight?450:550;
     function frame(now){
       const t=Math.min(1,Math.max(0,(now-start)/duration));
-      window.scrollTo(0,Math.round(y*(1-t)**3));
+      window.scrollTo(0,Math.round(y*(1-t*t*(3-2*t))));
       if(t<1)scrolling=requestAnimationFrame(frame);
       else{
         scrolling=0;
@@ -115,8 +115,37 @@ const Navigation=(()=>{
   let edgeArmed=true,swipeY=null,deadline=0;
   const open=()=>sidebar.classList.contains('revealed');
   // Main pages keep the header's space, even when it becomes a floating menu.
+  // Don't move the tap target between contact and release as scroll settles.
+  let held=null,tap=null;
+  // Some mobile engines suppress click immediately after a swipe. Handle a
+  // small, completed tap once, leaving scroll, cancellation and zoom native.
+  handle.addEventListener('touchstart',e=>{
+    tap=e.touches.length===1?e.touches[0]:null;
+  },{passive:true});
+  handle.addEventListener('touchmove',e=>{
+    const t=e.touches[0];
+    if(tap&&(e.touches.length!==1||Math.hypot(t.clientX-tap.clientX,t.clientY-tap.clientY)>12))tap=null;
+  },{passive:true});
+  handle.addEventListener('touchcancel',()=>{tap=null;});
+  handle.addEventListener('touchend',e=>{
+    const start=tap,t=e.changedTouches[0];
+    tap=null;
+    if(!start||e.touches.length||!e.cancelable||start.identifier!==t.identifier||
+       Math.hypot(t.clientX-start.clientX,t.clientY-start.clientY)>12)return;
+    e.preventDefault();
+    handle.click();
+  },{passive:false});
+  handle.addEventListener('pointerdown',e=>{
+    if(e.isPrimary&&e.pointerType!=='mouse')held=e.pointerId;
+  });
+  function releaseHandle(e){
+    if(held!==e.pointerId)return;
+    held=null;
+    requestAnimationFrame(syncHandle);
+  }
+  for(const event of ['pointerup','pointercancel'])addEventListener(event,releaseHandle,true);
   function syncHandle(){
-    if(!current)return;
+    if(!current||held!==null)return;
     const main=document.body.classList.contains('main-page');
     const y=Math.max(0,scrollY),height=sidebar.offsetHeight;
     const floating=!main||y>=height;
@@ -136,7 +165,7 @@ const Navigation=(()=>{
     handle.firstElementChild.textContent=on?'×':'☰';
   }
   function reset(control,previousY){
-    stopScroll();deep=false;
+    held=null;stopScroll();deep=false;
     topButton.title=tr('回到顶部','Back to top');
     topButton.setAttribute('aria-label',topButton.title);
     const language=control==='language',main=!byId(page);

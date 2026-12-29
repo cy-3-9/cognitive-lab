@@ -158,7 +158,7 @@ function play(g,initial){
     show(html,options){
       const helper={
         cards:tr('A 算 1，J、Q、K 算 11、12、13。1–6 是小牌，J、Q、K 是花牌。可用 ← → 出牌。「我的猜测」随时可改。','A is 1. J, Q, K are 11, 12, 13. Low is 1–6. Face cards are J, Q, K. Use ← → to sort and optionally record a guess.'),
-        nback:tr('1-back 比上一轮，2-back 比上上轮。可用 A 和 L 键，按第二次可取消。','1-back compares with the last turn, 2-back with two turns ago. Use A and L. Press twice to undo.')
+        nback:tr('1-back 比上一轮，2-back 比上上轮。可用 A 和 L 键，按下即记录。','1-back compares with the last turn, 2-back with two turns ago. Use A and L. Each press counts immediately.')
       };
       el.innerHTML=`<div class="intro-art ${g.id}"><img alt="" src="assets/${g.id}.svg"></div><h1>${options.title}</h1><p>${options.info}</p>${helper[g.id]?'<p class="muted">'+helper[g.id]+'</p>':''}${html}<div>${btn(options.action+icon('arrow'),'start','primary')}</div>`;
       el.insertAdjacentHTML('beforeend',otherGuide(g.id));
@@ -209,7 +209,7 @@ function modeName(r){
   if(r.id==='schulte')return r.extra?.config?tableName(r.extra.config):tr('旧版 ','Legacy ')+v+' × '+v;
   if(r.extra?.session)return cardName(r.extra.session);
   if(r.id==='nback'&&r.extra?.protocol===2)return nbackLabel(r.extra.cue)+' · '+r.extra.n+'-back · '+(r.extra.pace||(r.extra.adaptive?3:2.5))+' s · '+(r.extra.cue==='sound'?r.extra.adaptive?tr('自动升降','Adaptive'):tr('固定等级','Fixed'):r.extra.adaptive?tr('外圈八格','Outer eight'):tr('九格固定','Fixed nine'))+(v.endsWith('-skipped')?tr(' · 无作答',' · No responses'):'');
-  if(r.id==='stroop'&&r.extra?.format===2)return stroopName(r.extra,r.mode.split('-')[0]);
+  if(r.id==='stroop'&&[2,3].includes(r.extra?.format))return stroopName(r.extra,r.mode.split('-')[0]);
   if(r.id==='story'&&r.extra?.format===2)return (r.extra.level===undefined?'':storyLevel(r.extra.level)+' · ')+r.extra.prompts.length+tr(' 个词',' words');
   if(r.id==='recall'&&r.extra?.format===2)return (v.startsWith('zh')?tr('中文','Chinese'):tr('英文','English'))+' · '+r.extra.study.length+tr(' 词',' words');
   if(v==='v12')return tr('早期记录','Earlier session');
