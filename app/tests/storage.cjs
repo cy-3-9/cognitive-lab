@@ -51,7 +51,7 @@ let url;
     const backup=JSON.parse(await download(p,'export'));
     assert.equal(backup.records.length,2);
     p.once('dialog',d=>d.accept());await p.click('[data-do=erase]');
-    await q.waitForFunction(()=>records.length===0);await q.click('#menu-handle');await q.click('#language');
+    await q.waitForFunction(()=>records.length===0);await q.click('#language');
     assert.deepEqual(await stories(p),[]);
     assert.match(await q.evaluate(x=>mergeArchive(x,window.stale),backup),/取消|changed/);
     assert.deepEqual(await stories(q),[]);

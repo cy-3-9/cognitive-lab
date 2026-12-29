@@ -1,3 +1,6 @@
+.main-page:not(.inner-page) #sidebar{opacity:calc(1 - var(--fade,0) * .35)}
+/* Sticky keeps the original header slot in the page while the menu floats. */
+.main-page.inner-page #sidebar{position:sticky;top:0;inset-inline:auto}
 .inner-page #sidebar{
  position:fixed;inset:0 0 auto;z-index:13;width:100%;padding-inline:max(4%,calc((100% - var(--width))/2));
  background:var(--bg);box-shadow:0 5px 18px #0001;
@@ -8,26 +11,21 @@
 .inner-page #sidebar:after{inset:auto 0 0}
 .inner-page #sidebar:not(.animated){transition:none}
 .inner-page #sidebar.revealed{touch-action:pinch-zoom;--slide:260ms;visibility:visible;pointer-events:auto;transform:none;opacity:1;transition-delay:0s}
-.inner-page #sidebar.folding{--slide:320ms}
 @media(prefers-reduced-motion:no-preference){
- body:has(#sidebar.folding) #menu-handle{animation:show-handle .32s ease-out}
- @keyframes show-handle{0%,45%{opacity:0}100%{opacity:1}}
+ .main-page #menu-handle:not([hidden]){animation:show-handle .15s ease-out}
+ @keyframes show-handle{from{opacity:0}to{opacity:1}}
 }
+
 #menu-handle:not([hidden]){
  position:fixed;right:max(4%,calc((100% - 820px)/2));top:22px;width:44px;height:44px;z-index:14;
  color:var(--accent);border-radius:14px;font-size:21px;line-height:1;display:grid;place-items:center
 }
-body:has(.document) #menu-handle:where(:not([hidden])){right:max(calc(4% + 10px),calc((100% - 790px)/2));top:44px}
-.inner-page .archive-title h1,.inner-page .about-page>h1{padding-right:42px}
 @media(min-width:661px){
- .inner-page .archive-title{padding-right:32px}
  .inner-page #sidebar .tools{margin-right:48px}
  .inner-page #sidebar{column-gap:clamp(18px,2.5vw,36px)}
 }
 @media(max-width:660px){
  #menu-handle:not([hidden]){top:14px}
- body:has(.document) #menu-handle:where(:not([hidden])){top:30px;right:calc(4% + 10px)}
- .inner-page .archive-title{align-items:flex-start;flex-direction:column}
  .inner-page nav{gap:clamp(12px,5vw,28px);padding-right:44px}
 }
 @media(min-width:661px) and (max-width:860px){.inner-page #sidebar .brand em{display:none}}
@@ -35,11 +33,17 @@ body:has(.document) #menu-handle:where(:not([hidden])){right:max(calc(4% + 10px)
 #menu-handle.floating:not([hidden]){right:8px;top:6px;background:var(--panel);box-shadow:0 2px 8px #0001}
 #menu-handle[aria-expanded=true]:not([hidden]){right:max(4%,calc((100% - var(--width))/2));top:21px;background:none;box-shadow:none;font-size:28px}
 @media(max-width:660px){#menu-handle[aria-expanded=true]:not([hidden]){top:62px}}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) and (background:color-mix(in srgb,white 80%,transparent)){
+/* Keep a translucent tint on browsers without backdrop blur. */
+.inner-page #sidebar{background:rgba(16,20,22,.82);--dim:#e1ebee}
+[data-theme=light] .inner-page #sidebar{--dim:#29474f}
+.inner-page #sidebar.revealed :is(.tools button,.tools a,nav button:not(.selected)){color:var(--dim)}
+.inner-page #sidebar.revealed :is(.tools button,.tools a,nav button):hover{color:var(--accent)}
+[data-theme=light] .inner-page #sidebar{background:rgba(242,246,247,.82)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  .inner-page #sidebar,#menu-handle.floating[aria-expanded=false]{
-  background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+  background:rgba(16,20,22,.68);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)
  }
- [data-theme=light] .inner-page #sidebar{background:color-mix(in srgb,var(--bg) 85%,transparent)}
+ [data-theme=light] .inner-page #sidebar,[data-theme=light] #menu-handle.floating[aria-expanded=false]{background:rgba(242,246,247,.65)}
 }
 body:has(.live,.nb-session,.stroop-live,.recall-live,.round-nav) #menu-handle{display:none!important}
 .theme-select{display:flex;align-items:center;gap:4px;position:relative;color:var(--dim);cursor:pointer}

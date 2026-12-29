@@ -1,6 +1,6 @@
 # 认知实验室
 
-[English](README.md) · **简体中文**　 |　[在线体验](https://cy-3-9.github.io/cognitive-lab/) · [下载离线包](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.3/cognitive-lab-2.3.3.zip)
+[English](README.md) · **简体中文**　 |　[在线体验](https://cy-3-9.github.io/cognitive-lab/) · [下载离线包](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.4/cognitive-lab-2.3.4.zip)
 
 红桃 3 放左边，猜对了。是因为它是红牌，是奇数，还是因为它比 7 小？下一张牌也许能帮你排除一种猜法。再过几张，规则可能又变了。
 
@@ -28,7 +28,7 @@
 
 ## 导航与返回
 
-离开大厅后，导航会自动收起。点右上角 ☰ 或把鼠标移到窗口上沿，就能调出菜单，正文位置保持不变。切换语言或主题后，菜单会稍作停留。点 ×、在菜单上轻轻上滑、滚动正文或按 Esc 都能收起菜单。
+实验大厅、我的档案和关于共用顶部导航。往下滚动时，导航逐渐淡出，完全收起后右上角会出现 ☰。点它或把鼠标移到窗口上沿，就能在原处打开菜单。在菜单上轻轻上滑、滚动正文、点 × 或按 Esc 都能收起菜单。进入实验设置页后，导航默认收起。
 
 用浏览器返回键可以回到上一级。回到大厅时，页面会停在刚才选实验的位置。
 

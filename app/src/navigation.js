@@ -41,6 +41,8 @@ const Navigation=(()=>{
     const target=e.state;
     if(!target?.lab||!current)return;
     const back=target.index<current.index;
+    // A chosen main tab opens at its top. Native back still restores the old offset.
+    const homeTab=goingHome&&!byId(page)&&target.page==='home';
     const action=back&&!goingHome&&backAction();
     goingHome=false;
     if(action){
@@ -55,7 +57,7 @@ const Navigation=(()=>{
       current=target;history.back();return;
     }
     if(active&&!exitOK()){write('pushState',{...current,index:target.index+1});return;}
-    current=target;
+    current=homeTab?{...target,y:0}:target;
     if(target.filter)filter=target.filter;
     returning=true;
     try{navigate(target.page,true);}finally{returning=false;}
@@ -69,11 +71,23 @@ const Navigation=(()=>{
     }else navigate(to,false,null,fromMenu?to:null);
   }
   const idle=6000,afterChoice=3000,afterLeave=1200;
-  let edgeArmed=true,swipeY=null,shift=null,deadline=0;
+  let edgeArmed=true,swipeY=null,deadline=0;
   const open=()=>sidebar.classList.contains('revealed');
-  const content=document.getElementById('content');
+  // Main pages keep the header's space, even when it becomes a floating menu.
   function syncHandle(){
-    handle.classList.toggle('floating',scrollY>12);
+    if(!current)return;
+    const main=document.body.classList.contains('main-page');
+    const y=Math.max(0,scrollY),height=sidebar.offsetHeight;
+    const floating=!main||y>=height;
+    handle.classList.toggle('floating',y>12);
+    if(main)sidebar.style.setProperty('--fade',String(Math.min(1,y/Math.max(1,height))));
+    if(document.body.classList.contains('inner-page')!==floating){
+      handle.hidden=!floating;
+      document.body.classList.toggle('inner-page',floating);
+      sidebar.classList.remove('animated');
+      closeMenu();
+      edgeArmed=true;
+    }
   }
   function expanded(on){
     handle.setAttribute('aria-expanded',String(on));
@@ -81,33 +95,20 @@ const Navigation=(()=>{
     handle.firstElementChild.textContent=on?'×':'☰';
   }
   function reset(control,previousY){
-    clearTimeout(hideTimer);
-    shift?.cancel();
-    const inner=page!=='home',language=control==='language';
-    const fold=inner&&!language&&control&&!returning;
-    document.body.classList.toggle('inner-page',inner);
-    handle.hidden=!inner;
-    if(!language)sidebar.classList.toggle('animated',!!fold);
-    sidebar.classList.remove('folding');
-    window.scrollTo(0,language?previousY:returning?current.y:page==='home'?homeY:0);
-    syncHandle();
-    if(language&&inner){
-      expanded(true);delay(afterChoice);
-    }else{
-      if(fold&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        // Move only the incoming page. Temporary overlays never move the reader's content.
-        sidebar.classList.add('folding');
-        sidebar.classList.add('revealed');
-        const height=sidebar.offsetHeight;
-        shift=content.animate([{transform:'translateY('+height+'px)'},{transform:'none'}],
-          {duration:320,easing:'cubic-bezier(.22,.75,.25,1)'});
-      }
+    const language=control==='language',main=!byId(page);
+    const keep=language&&open();
+    if(!keep){
+      sidebar.classList.remove('animated');
       closeMenu();
-      if(fold)edgeArmed=!sidebar.matches(':hover');
     }
-    if(!inner)edgeArmed=true;
+    document.body.classList.toggle('main-page',main);
+    window.scrollTo(0,language?previousY:returning?current.y:page==='home'&&control!=='home'?homeY:0);
+    syncHandle();
+    if(keep&&!handle.hidden){
+      expanded(true);delay(afterChoice);
+    }else closeMenu();
     if(control&&root.dataset.keyboard){
-      const next=language?document.getElementById('language'):inner?document.getElementById('main'):sidebar.querySelector('nav [data-page="'+control+'"]');
+      const next=language?document.getElementById('language'):handle.hidden?sidebar.querySelector('nav [data-page="'+control+'"]'):document.getElementById('main');
       next?.focus({preventScroll:true});
     }
   }
@@ -132,7 +133,6 @@ const Navigation=(()=>{
     if(handle.hidden||!handle.getClientRects().length||active)return;
     sidebar.inert=false;
     sidebar.classList.add('animated');
-    sidebar.classList.remove('folding');
     sidebar.classList.add('revealed');
     expanded(true);delay(edge?afterLeave:idle);
   }
@@ -165,6 +165,8 @@ const Navigation=(()=>{
     if(open()&&swipeY!==null&&e.touches.length===1&&swipeY-e.touches[0].clientY>24)closeMenu();
   },{passive:true});
   addEventListener('scroll',syncHandle,{passive:true});
+  if(window.ResizeObserver)new ResizeObserver(syncHandle).observe(sidebar);
+  else addEventListener('resize',syncHandle);
   addEventListener('wheel',e=>{if(open()&&e.deltaY&&!e.ctrlKey&&!e.target.closest('select'))closeMenu();},{passive:true});
   document.addEventListener('pointerdown',e=>{
     delete root.dataset.keyboard;
