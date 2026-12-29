@@ -67,6 +67,7 @@ async function smallControls(p,selector){
     assert.ok((await p.locator('.about-page').innerText()).includes(intro));
     assert.match(await p.locator('.about-page').innerText(),/请勿使用无痕模式|Avoid private browsing/);
     assert.doesNotMatch(await p.locator('body').innerText(),/普通模式|普通浏览模式|离线也能玩|离线可玩|play offline/i);
+    await p.waitForSelector('#sidebar',{state:'hidden'});
     assert.ok((await about.boundingBox()).height>=44);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await p.goBack();await p.waitForSelector('#gallery');await p.click('#language');
@@ -107,6 +108,7 @@ async function smallControls(p,selector){
     await p.setViewportSize({width,height:width===390?844:771});
     for(const id of ['cards','schulte','stroop','nback','recall','logic','story']){
      await p.locator('main [data-page="'+id+'"]').first().click();
+     assert.equal(await p.locator('nav .selected').count(),0);
      const gap=await p.evaluate(()=>{
        const top=document.querySelector('#stage details').getBoundingClientRect().top;
        const buttons=[...document.querySelectorAll('#stage button')].map(b=>b.getBoundingClientRect())
@@ -119,19 +121,47 @@ async function smallControls(p,selector){
    }
    await p.setViewportSize({width:1280,height:771});
    await p.click('main [data-page="stroop"]');await p.mouse.move(580,2);
-   for(const target of ['#language','nav [data-page="history"]','nav [data-page="about"]']){
-    await p.click(target);
-    assert.ok(await p.isVisible('#sidebar'),target+' closes menu too early');
-   }
+   assert.equal(await p.locator('nav .selected').count(),0);
+   await p.click('#language');
    await p.waitForTimeout(2050);assert.ok(await p.isVisible('#sidebar'),'pointer still over menu');
    await p.mouse.move(560,360);await p.waitForTimeout(400);assert.ok(await p.isVisible('#sidebar'));
    await p.waitForSelector('#sidebar',{state:'hidden'});
    await p.setViewportSize({width:390,height:844});
-   await p.tap('#menu-handle');await p.tap('#language');await p.tap('nav [data-page="history"]');
+   await p.tap('#menu-handle');await p.waitForTimeout(2200);
+   assert.ok(await p.isVisible('#sidebar'),'allow time to read before choosing');
+   await p.tap('#language');await p.waitForTimeout(500);
+   assert.ok(await p.isVisible('#sidebar'));
+   await p.tap('nav [data-page="history"]');
+   await p.waitForSelector('#sidebar',{state:'hidden',timeout:1500});
+   assert.equal(await p.locator('nav .selected').getAttribute('data-page'),'history');
+   await p.tap('#menu-handle');await p.tap('nav [data-page="about"]');
+   await p.waitForSelector('#sidebar',{state:'hidden',timeout:1500});
+   await p.evaluate(()=>scrollTo(0,160));
+   await p.waitForSelector('#menu-handle.floating');
+   const reading=await p.evaluate(()=>scrollY);
+   if(type===chromium){
+    await p.tap('#menu-handle');await p.waitForSelector('#sidebar.revealed');
+    await p.waitForTimeout(350);
+    const touch=await p.context().newCDPSession(p);
+    for(const y of [85,73,59,45,28,14,0]){
+     await touch.send('Input.dispatchTouchEvent',{type:y===85?'touchStart':y?'touchMove':'touchEnd',
+       touchPoints:y?[{x:172,y}]:[]});
+     await p.waitForTimeout(25);
+    }
+    await touch.detach();
+    await p.waitForSelector('#sidebar',{state:'hidden',timeout:1200});
+    assert.equal(await p.evaluate(()=>scrollY),reading,'swiping away the menu moved the page');
+   }
+   await p.tap('#menu-handle');
+   await p.waitForSelector('#sidebar.revealed');
+   await p.tap('#menu-handle');
+   await p.waitForSelector('#sidebar',{state:'hidden'});
+   assert.equal(await p.evaluate(()=>scrollY),reading);
+   await p.tap('#menu-handle');await p.selectOption('#theme','light');
    await p.waitForTimeout(500);assert.ok(await p.isVisible('#sidebar'));
    await p.waitForSelector('#sidebar',{state:'hidden'});await p.close();
   }
-  console.log('PASS seven setup dividers and menu persistence across language and page changes');
+  console.log('PASS seven setup dividers and navigation timing, selection and reading position');
   for(const width of [320,390]){
    const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});
    const p=await context.newPage();await p.goto(url);await p.locator('[data-page="cards"]').first().tap();await p.locator('[data-do="quick0"]').tap();

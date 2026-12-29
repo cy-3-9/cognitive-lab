@@ -25,7 +25,7 @@ function chromeBar(){
   document.documentElement.lang=tr('zh-CN','en');
   document.title=tr('认知实验室','Cognitive Lab')+' · '+(byId(page)?t(byId(page).title):APP_VERSION);
   $('sidebar').innerHTML=link('home',brand+'<b>'+tr('认知实验室','Cognitive Lab')+'</b><em>'+APP_VERSION+'</em>','brand')+
-    '<nav>'+[['home',tr('实验大厅','Explore')],['history',tr('我的档案','My archive')],['about',tr('关于','About')]].map(([k,v])=>link(k,v,(page===k||k==='home'&&byId(page))?'selected':'')).join('')+'</nav>'+
+    '<nav>'+[['home',tr('实验大厅','Explore')],['history',tr('我的档案','My archive')],['about',tr('关于','About')]].map(([k,v])=>link(k,v,page===k?'selected':'')).join('')+'</nav>'+
     `<div class="tools"><label class="theme-select" title="${tr('切换主题','Theme')}">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
       <select id="theme" aria-label="${tr('主题','Theme')}"><option value="dark">${tr('暗色','Dark')}</option><option value="light">${tr('浅色','Light')}</option><option value="system">${tr('跟随系统','System')}</option></select></label><button id="language" aria-label="${tr('切换为英文 EN','Switch to Chinese 中文')}">${icon('globe',17)} ${tr('EN','中文')}</button><a aria-label="GitHub" href="${repo}" target="_blank" rel="noopener">${github}</a></div>`;
@@ -39,13 +39,14 @@ function chromeBar(){
 const exitOK=()=>confirm(tr('离开会结束本轮，未保存的内容会丢失。继续吗？','Leave this round and discard unsaved work?'));
 function navigate(to,force=false,initial=null,menuControl=null){
   if(active&&!force&&!exitOK())return;
+  const previousY=scrollY;
   Navigation.visit(to);
   stopNBackReview();dispose();active=false;keyboard=null;
   ArchiveStore.refresh();
   page=to;chromeBar();
   $('main').className=byId(to)?'experiment':'';
   if(to==='history')historyPage();else if(to==='about')about();else if(byId(to))play(byId(to),initial);else home();
-  Navigation.reset(menuControl);
+  Navigation.reset(menuControl,previousY);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-nb-play]');

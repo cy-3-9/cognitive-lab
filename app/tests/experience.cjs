@@ -287,7 +287,8 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      assert.notEqual(await p.innerText('#prompts'),first);assert.equal(await p.inputValue('textarea'),sample);
      await act(p,'draft');await p.check('#story-auto');await p.fill('textarea',sample+'。');
      assert.equal(await p.evaluate(()=>records.length),7);
-     p.once('dialog',d=>d.accept());await go(p,'home');await p.reload({waitUntil:'domcontentloaded'});await go(p,'story');await act(p,'restore');
+     assert.equal(await p.isVisible('#menu-handle'),false);
+     await act(p,'exit-round');await go(p,'home');await p.reload({waitUntil:'domcontentloaded'});await go(p,'story');await act(p,'restore');
      assert.equal(await p.inputValue('textarea'),sample+'。');assert.equal(await p.locator('#senses').count(),0);
      assert.equal(await p.locator('#prompts .chip').count(),7);await act(p,'save');await p.waitForSelector('.result');
      assert.equal(await p.evaluate(()=>loadLocal('lab-story-draft-v1')),null);

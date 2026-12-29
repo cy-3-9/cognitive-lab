@@ -153,7 +153,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
  await click('#stage details:last-of-type summary');await noOverflow();
  await act('short');
  await p.setViewportSize({width:390,height:844});
- await p.evaluate(()=>{const tm=window.setTimeout;window.setTimeout=(f,n,...args)=>tm(f,Math.min(60,n),...args);});
+ await p.evaluate(()=>{const tm=window.setTimeout;window.setTimeout=(f,n,...args)=>tm(f,active?Math.min(60,n):n,...args);});
  const begin=async id=>{await go('home');await go(id);await act('start')};
  const finish=async id=>{await p.waitForSelector('.result');let saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('cognitive-lab-v2')).records[0]);assert.equal(saved.id,id);console.log(id,saved.display);return saved;};
  const settleNback=async()=>{await p.waitForSelector('.result');};
@@ -210,7 +210,7 @@ assert.equal(nback.value,0);assert.equal(nback.extra.protocol,2);assert.equal(nb
  await upload(combined);assert.equal(await count(),total);await upload(old);assert.equal(await count(),total);
  await go('home');await click('[data-filter="memory"]');assert.equal(await p.locator('#gallery button').count(),2);await go('about');assert.equal(await p.locator('details').count(),7);
  console.log('archive passed with',total-n,'v12 records');
- await p.evaluate(()=>{const tm=window.setTimeout;window.setTimeout=(f,n,...args)=>tm(f,Math.min(85,n),...args);});
+ await p.evaluate(()=>{const tm=window.setTimeout;window.setTimeout=(f,n,...args)=>tm(f,active?Math.min(85,n):n,...args);});
  for(const mode of ['word','ink']){
    await go('home');await click('[data-filter="all"]');await go('stroop');await act('rule-'+mode);await act('size-8');await act('start');
    for(let i=0;i<16;i++){
