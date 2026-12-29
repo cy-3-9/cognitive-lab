@@ -41,7 +41,7 @@
 }
 .report-nav{position:sticky;top:0;z-index:2;display:flex;gap:7px;overflow-x:auto;padding:9px 0;background:var(--bg)}
 .report-nav a{flex:none;padding:6px 11px;border:1px solid var(--line);border-radius:18px;color:var(--dim);text-decoration:none;font-size:13px}
-.report-nav a:hover,.report-nav a:focus-visible{color:var(--accent);border-color:var(--accent)}
+.report-nav a:hover:where(:not([data-touch] *)),.report-nav a:focus-visible{color:var(--accent);border-color:var(--accent)}
 [id$="report-overview"],[id$="report-changes"],[id$="report-performance"],[id$="report-log"]{scroll-margin-top:70px}
 @media(pointer:coarse){.report-nav a{min-height:44px;display:inline-flex;align-items:center}
 .report-summary{padding:12px 16px;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:#14201e}

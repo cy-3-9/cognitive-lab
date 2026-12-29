@@ -186,6 +186,36 @@ async function smallControls(p,selector){
    await p.waitForSelector('#sidebar',{state:'hidden'});await p.close();
   }
   console.log('PASS seven setup dividers and navigation timing, selection and reading position');
+  {
+   const p=await browser.newPage({viewport:{width:390,height:880},hasTouch:true});
+   await p.goto(url);
+   const top=p.locator('#back-top'),guide=p.locator('.lab-setup>details:last-of-type');
+   for(const tab of ['nav [data-page="home"]','#sidebar .brand']){
+    await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+    await p.waitForFunction(()=>scrollY>300&&document.querySelector('#menu-handle.floating'));
+    await p.waitForTimeout(300);
+    assert.equal(await top.isVisible(),false);
+    await p.tap('main [data-page="recall"]');await p.waitForSelector('#recall-count');
+    await p.tap('#menu-handle');await p.waitForTimeout(400);
+    await p.tap(tab);await p.waitForSelector('#gallery');
+    assert.equal(await p.evaluate(()=>scrollY),0);
+   }
+   await p.tap('main [data-page="cards"]');
+   await guide.locator('summary').first().tap();
+   const count=await p.evaluate(()=>history.length);
+   const scroll=async screens=>p.evaluate(n=>scrollTo(0,innerHeight*n),screens);
+   await scroll(1.2);await top.waitFor();
+   await scroll(.75);await p.waitForTimeout(220);assert.ok(await top.isVisible());
+   await p.tap('#menu-handle');await top.waitFor({state:'hidden'});
+   await p.keyboard.press('Escape');await top.waitFor();
+   await scroll(6);await p.waitForFunction(()=>scrollY>innerHeight*2);
+   await top.tap();await p.waitForFunction(()=>scrollY===0);
+   assert.equal(await guide.evaluate(d=>d.open),true);
+   assert.equal(await p.evaluate(()=>history.length),count);
+   await top.waitFor({state:'hidden'});
+   await p.close();
+  }
+  console.log('PASS explicit navigation to top, long guide, menu and history preservation');
   for(const width of [320,390]){
    const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});
    const p=await context.newPage();await p.goto(url);await p.locator('[data-page="cards"]').first().tap();await p.locator('[data-do="quick0"]').tap();

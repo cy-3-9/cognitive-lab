@@ -456,6 +456,18 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      await p.goBack();await p.waitForSelector('#schulte-size');await p.goBack();await p.waitForSelector('#gallery');
      await go(p,'stroop');await act(p,'start');
      assert.equal(await p.locator('.stroop-word').evaluate(el=>getComputedStyle(el).webkitTextStrokeWidth),'0px');
+     const ink=p.locator('.ink-choices button').nth(1);
+     const inkStyle=()=>ink.evaluate(el=>{
+       const s=getComputedStyle(el);
+       return [s.borderColor,s.backgroundColor,s.outlineStyle,s.boxShadow];
+     });
+     for(const theme of ['dark','light']){
+       await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+       await p.waitForTimeout(250);
+       const initial=await inkStyle();
+       await ink.tap();await p.waitForTimeout(300);
+       assert.deepEqual(await inkStyle(),initial,'touch left a highlighted Stroop answer in '+theme);
+     }
      await p.close();
    }
    console.log('PASS touch selection, same-input Schulte history and pure Stroop inks');

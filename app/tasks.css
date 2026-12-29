@@ -206,7 +206,7 @@ main:has(.recall-live) .lab{border:0;overflow:visible;background:var(--bg)}
 .recall-menu .button{padding:8px 14px;min-width:62px;min-height:44px}
 #study-links{position:absolute;right:0;top:100%;padding:6px;border:1px solid var(--line);background:var(--panel);box-shadow:0 8px 32px #0002;border-radius:12px;width:145px}
 #study-links button{width:100%;min-height:44px;border-radius:8px}
-#study-links button:hover{background:var(--soft)}
+#study-links button:hover:where(:not([data-touch] *)){background:var(--soft)}
 .study-meter{display:grid;justify-items:center;gap:6px;font-weight:600;font-size:clamp(16px,2vw,21px)}
 .study-meter progress{width:min(220px,90%);height:6px;accent-color:var(--accent)}
 .recall-live{align-self:center}

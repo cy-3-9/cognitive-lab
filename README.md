@@ -1,6 +1,6 @@
 # Cognitive Lab
 
-**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.4/cognitive-lab-2.3.4.zip)
+**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.5/cognitive-lab-2.3.5.zip)
 
 A red three goes left. Did it go left because it was red, odd, or below seven? The next card might tell you. A few cards later, the rule might change.
 
@@ -30,7 +30,9 @@ In **Practice**, pick a card to test a hunch. The guess menu lists this round’
 
 Explore, My archive and About share a navigation bar at the top. It fades as you scroll. Once it’s out of sight, tap ☰ or move the pointer to the top edge to open the floating menu without losing your place. Swipe up on the menu, scroll the page, tap × or press Esc to dismiss it. Experiment setup screens start with the menu tucked away.
 
-Use Back to go up one level. Returning to Explore restores your place in the list.
+Choose a tab or the logo to go to the top of its page. To return to the experiment you picked in the list, use the back arrow or your browser’s Back button instead.
+
+On long pages, tap ↑ near the bottom right to return to the top. Open instructions and settings stay as they are.
 
 ## Play offline
 

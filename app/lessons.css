@@ -7,7 +7,7 @@
 .lesson-path{display:grid;align-content:start;gap:5px}
 .lesson-path button{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;color:#c0cdd1;text-align:left;font-size:15px}
 .lesson-path span{display:grid;place-items:center;background:#263035;border-radius:50%;width:28px;height:28px;flex:none;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
-.lesson-path button:hover{background:#233135}
+.lesson-path button:hover:where(:not([data-touch] *)){background:#233135}
 .lesson-path button[aria-pressed=true]{background:#203c34;color:var(--accent)}
 .lesson-path button[aria-pressed=true] span{color:#103129;background:var(--accent)}
 .lesson-focus h2{font-size:21px}
@@ -21,7 +21,7 @@
 .lesson-cards button small{font:600 12px/1.2 "Segoe UI",sans-serif;color:inherit}
 .lesson-cards button span{font-size:1.25em}
 .lesson-cards .lesson-red{color:#c7303b}
-.lesson-cards button:hover{background:#e8f5ef}
+.lesson-cards button:hover:where(:not([data-touch] *)){background:#e8f5ef}
 .lesson-cards [data-answer="split"]{box-shadow:0 0 0 3px var(--accent);background:#e1fff3}
 .lesson-cards [data-answer="same"]{box-shadow:0 0 0 3px #edba6e}
 .lesson-cards button:focus-visible{outline-offset:5px}

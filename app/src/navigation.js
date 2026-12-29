@@ -21,7 +21,8 @@ const Navigation=(()=>{
     write('pushState',{lab:true,page:to,index:current.index+1,y:to==='home'?homeY:0,filter});
   }
   function round(){
-    closeMenu();
+    stopScroll();closeMenu();
+    deep=false;topButton.inert=true;topButton.classList.remove('shown');
     if(current.round||returning)return;
     // Replays share one history entry, even across a long practice session.
     if(current.reusable){
@@ -42,7 +43,7 @@ const Navigation=(()=>{
     if(!target?.lab||!current)return;
     const back=target.index<current.index;
     // A chosen main tab opens at its top. Native back still restores the old offset.
-    const homeTab=goingHome&&!byId(page)&&target.page==='home';
+    const homeTab=goingHome==='top'&&target.page==='home';
     const action=back&&!goingHome&&backAction();
     goingHome=false;
     if(action){
@@ -67,9 +68,49 @@ const Navigation=(()=>{
       if(active&&!exitOK())return;
       // Explicit home skips any intervening result or settings screens.
       if(active){navigate(to,true);return;}
-      goingHome=true;history.go(-current.index);
+      goingHome=fromMenu?'top':'restore';history.go(-current.index);
     }else navigate(to,false,null,fromMenu?to:null);
   }
+  const topButton=document.getElementById('back-top');
+  let scrolling=0,deep=false;
+  function stopScroll(){
+    cancelAnimationFrame(scrolling);
+    scrolling=0;
+  }
+  function syncTop(){
+    if(!current)return;
+    const h=innerHeight;
+    // Separate show/hide thresholds avoid flicker near the first screen.
+    deep=page!=='home'&&!active&&root.scrollHeight>2.5*h&&scrollY>=(deep ? .5 : 1)*h;
+    const visible=deep&&!open();
+    if(topButton.classList.contains('shown')!==visible){
+      topButton.inert=!visible;
+      topButton.classList.toggle('shown',visible);
+    }
+  }
+  function backToTop(){
+    stopScroll();
+    const y=scrollY,start=performance.now();
+    const duration=y<2*innerHeight?300:y<5*innerHeight?400:500;
+    function frame(now){
+      const t=Math.min(1,Math.max(0,(now-start)/duration));
+      window.scrollTo(0,Math.round(y*(1-t)**3));
+      if(t<1)scrolling=requestAnimationFrame(frame);
+      else{
+        scrolling=0;
+        if(root.dataset.keyboard)document.getElementById('main').focus({preventScroll:true});
+      }
+    }
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)frame(start+duration);
+    else scrolling=requestAnimationFrame(frame);
+  }
+  topButton.onclick=backToTop;
+  for(const type of ['pointerdown','touchstart','wheel','keydown']){
+    addEventListener(type,stopScroll,{capture:true,passive:true});
+  }
+  addEventListener('resize',syncTop);
+  addEventListener('scroll',syncTop,{passive:true});
+  if(window.ResizeObserver)new ResizeObserver(syncTop).observe(document.getElementById('content'));
   const idle=6000,afterChoice=3000,afterLeave=1200;
   let edgeArmed=true,swipeY=null,deadline=0;
   const open=()=>sidebar.classList.contains('revealed');
@@ -95,6 +136,9 @@ const Navigation=(()=>{
     handle.firstElementChild.textContent=on?'×':'☰';
   }
   function reset(control,previousY){
+    stopScroll();deep=false;
+    topButton.title=tr('回到顶部','Back to top');
+    topButton.setAttribute('aria-label',topButton.title);
     const language=control==='language',main=!byId(page);
     const keep=language&&open();
     if(!keep){
@@ -117,7 +161,7 @@ const Navigation=(()=>{
     hovering=false;swipeY=null;
     sidebar.classList.remove('revealed');
     sidebar.inert=!handle.hidden;
-    expanded(false);
+    expanded(false);syncTop();
   }
   function delay(ms=idle){
     clearTimeout(hideTimer);
@@ -134,10 +178,11 @@ const Navigation=(()=>{
     sidebar.inert=false;
     sidebar.classList.add('animated');
     sidebar.classList.add('revealed');
-    expanded(true);delay(edge?afterLeave:idle);
+    expanded(true);syncTop();delay(edge?afterLeave:idle);
   }
   addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse')return;
+    if(root.dataset.touch)delete root.dataset.touch;
     if(e.clientY>8)edgeArmed=true;
     else if(edgeArmed&&!open())reveal(true);
     if(open())hovering=sidebar.contains(e.target)||handle.contains(e.target);

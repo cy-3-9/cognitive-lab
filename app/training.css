@@ -156,7 +156,7 @@ main.experiment:has(.live.vision){max-width:none}
 
 .plots>div{padding:12px;background:#101719;border-radius:10px;min-height:100px;font-size:14px}
 .plots svg{width:100%;display:block}
-.plots circle:hover{r:6px}
+.plots circle:hover:where(:not([data-touch] *)){r:6px}
 @media(max-width:800px) and (orientation:portrait), (max-width:540px){
   .live.vision{flex-direction:column;--top:156px;gap:12px;justify-content:center}
   .table-side{width:min(100%,520px);grid-template-columns:1fr auto;gap:8px;align-items:center}

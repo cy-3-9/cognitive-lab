@@ -1,3 +1,14 @@
+#back-top{
+ position:fixed;z-index:11;right:max(8px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));
+ display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:var(--accent);
+ background:rgba(25,30,33,.84);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+ box-shadow:0 2px 8px #0001,inset 0 0 0 1px var(--line);
+ opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s
+}
+[data-theme=light] #back-top{background:rgba(255,255,255,.85)}
+#back-top.shown{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .18s}
+#back-top:focus-visible{background:var(--panel)}
+@media(hover:hover){#back-top:hover:where(:not([data-touch] *)){background:var(--panel)}}
 .main-page:not(.inner-page) #sidebar{opacity:calc(1 - var(--fade,0) * .35)}
 /* Sticky keeps the original header slot in the page while the menu floats. */
 .main-page.inner-page #sidebar{position:sticky;top:0;inset-inline:auto}
@@ -37,7 +48,7 @@
 .inner-page #sidebar{background:rgba(16,20,22,.82);--dim:#e1ebee}
 [data-theme=light] .inner-page #sidebar{--dim:#29474f}
 .inner-page #sidebar.revealed :is(.tools button,.tools a,nav button:not(.selected)){color:var(--dim)}
-.inner-page #sidebar.revealed :is(.tools button,.tools a,nav button):hover{color:var(--accent)}
+.inner-page #sidebar.revealed :is(.tools button,.tools a,nav button):hover:where(:not([data-touch] *)){color:var(--accent)}
 [data-theme=light] .inner-page #sidebar{background:rgba(242,246,247,.82)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  .inner-page #sidebar,#menu-handle.floating[aria-expanded=false]{
@@ -86,24 +97,24 @@ body:has(.live,.nb-session,.stroop-live,.recall-live,.round-nav) #menu-handle{di
 :root[data-theme=light]{color-scheme:light;--bg:#f2f6f7;--panel:#fff;--line:#cfdcde;--text:#172e35;--dim:#50646e;--accent:#087359;--soft:#e9f2f4;--mint:#dcf4ea;--coral:#ad3830;--blue:#1a5ea2;--amber:#935407}
 [data-theme=light] #sidebar:after{background:var(--line)}
 [data-theme=light] :is(.tools button,.tools a,footer,.time,.summary .time,.summary .row:last-child,.guide p,.guide li,.played time,.sorting .played>.initial-note,.lesson-note,.lesson-focus ul){color:var(--dim)}
-[data-theme=light] :is(.brand em,.tools button:hover,.tools a:hover,.step-link,.step-link small){color:var(--accent)}
+[data-theme=light] :is(.brand em,.tools button:hover:where(:not([data-touch] *)),.tools a:hover:where(:not([data-touch] *)),.step-link,.step-link small){color:var(--accent)}
 [data-theme=light] :is(.hero,.intro-art,.art){--text:#f3f6f6;--accent:#82efc7;color:#f3f6f6}
 [data-theme=light] .hero .hero-cta .time{color:#bfdbd3;white-space:nowrap}
 [data-theme=light] .tile{border-color:var(--line)}
-[data-theme=light] .tile:hover{border-color:#5d998b}
+[data-theme=light] .tile:hover:where(:not([data-touch] *)){border-color:#5d998b}
 [data-theme=light] #stage p,[data-theme=light] :is(.document p,.play-tools b,.sorting .top-actions b,.card-space .previous strong,.lesson-path button,.lesson-pair,.audit .report-segment,.audit .report-sides small,.audit .report-tip){color:#344f58}
 [data-theme=light] :is(input,textarea,select:not(:where(#theme)),.deck-picker button,.quiet,.sorting .drop-zones button,.lesson-task,.audit .report-changes details,.played>div){background:#fbfdfe;border-color:#b3c7cd;color:var(--text)}
-[data-theme=light] :is(.chip,.scroll th,.number,blockquote,.plots>div,.lesson-path span,.lesson-path button:hover,.audit .report-sides div,.scroll tr:nth-child(2n),.pace-bar i){background:var(--soft);color:var(--text)}
-[data-theme=light] :is(.lab-setup .play-choice button[aria-pressed=true],.select-phase button[aria-pressed=true],.resume,.step-link,.step-link:hover,.report-summary,.levels .button[aria-pressed=true],.quiet:enabled:hover:not([aria-pressed=true]),.sorting .drop-zones button:hover,.lesson-path button[aria-pressed=true],.mini-note,.audit .report-example){background:var(--mint);border-color:#76aa98;color:#106047}
+[data-theme=light] :is(.chip,.scroll th,.number,blockquote,.plots>div,.lesson-path span,.lesson-path button:hover:where(:not([data-touch] *)),.audit .report-sides div,.scroll tr:nth-child(2n),.pace-bar i){background:var(--soft);color:var(--text)}
+[data-theme=light] :is(.lab-setup .play-choice button[aria-pressed=true],.select-phase button[aria-pressed=true],.resume,.step-link,.step-link:hover:where(:not([data-touch] *)),.report-summary,.levels .button[aria-pressed=true],.quiet:enabled:hover:where(:not([data-touch] *)):not([aria-pressed=true]),.sorting .drop-zones button:hover:where(:not([data-touch] *)),.lesson-path button[aria-pressed=true],.mini-note,.audit .report-example){background:var(--mint);border-color:#76aa98;color:#106047}
 [data-theme=light] :is(.button.primary,.quiet[aria-pressed=true]:not(.play-choice button),.deck-picker [aria-pressed=true],.lesson-path button[aria-pressed=true] span,.nb-session .choice-row .button[aria-pressed=true]){background:#087359;color:#fff}
 [data-theme=light] .play-choice button[aria-pressed=true] b:before{background:#087359;box-shadow:inset 0 0 0 2px white;border-color:#087359}
-[data-theme=light] .button.primary:enabled:hover{background:#055f48}
+[data-theme=light] .button.primary:enabled:hover:where(:not([data-touch] *)){background:#055f48}
 [data-theme=light] :is(.play-tools .probe-control,.nb-setup .nb-head){background:#eeedff;color:#473e71}
 [data-theme=light] :is(#nb-info,.probing .play-tools b,.probing .feedback){color:#473e71}
 [data-theme=light] .nb-grid span:not(.nb-center){background:#c2e3fc;border-color:#95c4e6}
 [data-theme=light] .nb-grid span.on{background:#1977ca;border-color:#095499;color:white}
 [data-theme=light] #filters button{color:var(--dim)}
-[data-theme=light] #filters button:hover,[data-theme=light] #filters button[aria-pressed=true]{color:var(--accent);background:var(--mint)}
+[data-theme=light] #filters button:hover:where(:not([data-touch] *)),[data-theme=light] #filters button[aria-pressed=true]{color:var(--accent);background:var(--mint)}
 [data-theme=light] .board-size button{border-color:#b3c7cd}
 [data-theme=light] .board-size:is(.classic,.color,.circle) button:not(.red,.black){background:#fbfdfe;color:var(--text)}
 [data-theme=light] .board-size.color button:not(.red,.black){color:var(--ink)}
@@ -118,7 +129,7 @@ body:has(.live,.nb-session,.stroop-live,.recall-live,.round-nav) #menu-handle{di
 [data-theme=light] .deck-picker .suit-keys .red[aria-pressed=true]{color:white;background:#b52934}
 [data-theme=light] dialog::backdrop{background:#23394366}
 [data-theme=light] .hero .hero-cta .button.primary:enabled{background:#82efc7;color:#0b3025}
-[data-theme=light] .hero .hero-cta .button.primary:enabled:hover{background:#abffdf}
+[data-theme=light] .hero .hero-cta .button.primary:enabled:hover:where(:not([data-touch] *)){background:#abffdf}
 @media(hover:hover) and (pointer:fine){:root[data-theme=light]:not([data-touch]) .board-size.color button:enabled:hover:not(.red,.black){border-color:var(--accent);color:var(--ink)}}
 [data-theme=light] .board-size.blocks:not(.odd).dot:after{background:#196960}
 [data-theme=light] :focus-visible{outline-color:#126baf}
@@ -130,7 +141,7 @@ body:has(.live,.nb-session,.stroop-live,.recall-live,.round-nav) #menu-handle{di
 .result-actions:has(>:nth-child(2):last-child){max-width:366px}
 .result-actions .button{padding:10px;min-height:50px}
 .result-home.button{min-height:44px;color:var(--dim);gap:6px}
-.result-home:hover{color:var(--accent)}
+.result-home:hover:where(:not([data-touch] *)){color:var(--accent)}
 .result .replay{margin-bottom:0}
 .result>.result-footer .save-status{display:block;margin:0}
 #stage details>summary,.document details:not(#record-list>details)>summary,#modal summary{justify-content:flex-start;gap:9px;flex-wrap:nowrap;text-align:left;min-height:44px}

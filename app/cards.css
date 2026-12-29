@@ -18,11 +18,11 @@
 .quick-phases{grid-template-columns:repeat(4,minmax(0,1fr))}
 .quick-phases b{width:100%;display:flex;align-items:center;justify-content:space-between}
 .quick-phases svg{color:var(--accent)}
-.quick-phases .button:enabled:hover{transform:translateY(-2px)}
+.quick-phases .button:enabled:hover:where(:not([data-touch] *)){transform:translateY(-2px)}
 .step-link{width:100%;border-radius:10px;background:#1a302a;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;color:var(--accent);margin:12px 0 18px;gap:10px;text-align:left;font-weight:600}
 .step-link span{display:flex;align-items:center;gap:16px}
 .step-link small{color:#c1dcd3}
-.step-link:hover{background:#224238}
+.step-link:hover:where(:not([data-touch] *)){background:#224238}
 .lab-setup .select-phase{margin:14px 0}
 .settings-grid{padding:14px 0 6px;border-top:1px solid var(--line)}
 #configure summary small{margin-left:auto;margin-right:10px}
@@ -57,7 +57,7 @@ main.experiment:has(.sorting){max-width:1240px}
 .sorting .feedback{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;line-height:1.35;font-size:16px;white-space:pre-wrap}
 .sorting .drop-zones{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .sorting .drop-zones button{min-height:clamp(74px,13svh,125px);border:1px solid #546b70;color:#ebf5f3;font-size:22px;background:#202b30;transition:background .12s,border-color .12s}
-.sorting .drop-zones button:hover{border-color:var(--accent);background:#263f3b}
+.sorting .drop-zones button:hover:where(:not([data-touch] *)){border-color:var(--accent);background:#263f3b}
 .sorting .drop-zones button:active{background:#34584c}
 .sorting .aids{margin-top:6px;gap:10px}
 .sorting .aids .button{font-weight:500}
@@ -103,7 +103,7 @@ main.experiment:has(.sorting){max-width:1240px}
 .deck-picker [aria-invalid=true]{border-color:#ff9388}
 .deck-picker [aria-pressed=true]{background:var(--accent);border-color:transparent;color:#10352a}
 .deck-picker .red[aria-pressed=true]{background:#ff969c;color:#4a1419}
-.deck-picker button:hover{border-color:var(--accent)}
+.deck-picker button:hover:where(:not([data-touch] *)){border-color:var(--accent)}
 .sorting.focused{max-width:820px}
 .sorting.focused .panes{display:flex;flex-direction:column;gap:8px}
 .sorting.focused .track,.sorting.focused .log-panel{display:none}

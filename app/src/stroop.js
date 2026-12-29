@@ -135,6 +135,7 @@ GAME.stroop=function(ctx,initial){
   function answer(j){
     if(ended)return;
     const now=ctx.now();if(now>=deadline)return finish();
+    if(document.documentElement.dataset.touch&&document.activeElement?.closest('.ink-choices'))document.activeElement.blur();
     const correct=j===trial.target,time=now-shown;
     x.answers.push({...trial,response:j,correct,time});
     const status=ctx.el.querySelector('.turn-feedback');
