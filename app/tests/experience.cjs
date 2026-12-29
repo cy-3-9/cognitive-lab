@@ -12,7 +12,12 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
  };
  const act=(p,k)=>p.locator('[data-do="'+k+'"]').first().click();
  const go=async(p,id)=>{
-   if(['home','history','about'].includes(id)&&await p.isVisible('#menu-handle[aria-expanded=false]'))await p.click('#menu-handle');
+   if(['home','history','about'].includes(id)){
+     // A previous click can scroll a document before its scroll handler runs.
+     await p.waitForFunction(()=>!document.body.classList.contains('main-page')||
+       document.getElementById('menu-handle').hidden===(scrollY<document.getElementById('sidebar').offsetHeight));
+     if(await p.isVisible('#menu-handle[aria-expanded=false]'))await p.click('#menu-handle');
+   }
    await p.locator('[data-page="'+id+'"]').first().click();
    if(id==='home')await p.waitForSelector('#gallery');
  };

@@ -68,7 +68,9 @@ async function smallControls(p,selector){
     assert.match(await p.locator('.about-page').innerText(),/请勿使用无痕模式|Avoid private browsing/);
     assert.doesNotMatch(await p.locator('body').innerText(),/普通模式|普通浏览模式|离线也能玩|离线可玩|play offline/i);
     assert.ok(await p.isVisible('#sidebar'));
-    assert.ok((await about.boundingBox()).height>=44);
+    // Measure in CSS layout pixels, avoiding fractional compositor coordinates.
+    const height=await about.evaluate(el=>el.offsetHeight);
+    assert.ok(height>=44,'About link hit area: '+height+'px at width '+width);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await p.goBack();await p.waitForSelector('#gallery');await p.click('#language');
    }
