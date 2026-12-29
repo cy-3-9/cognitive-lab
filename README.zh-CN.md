@@ -1,6 +1,6 @@
 # 认知实验室
 
-[English](README.md) · **简体中文**　 |　[在线体验](https://cy-3-9.github.io/cognitive-lab/) · [下载离线包](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.6/cognitive-lab-2.3.6.zip)
+[English](README.md) · **简体中文**　 |　[在线体验](https://cy-3-9.github.io/cognitive-lab/) · [下载离线包](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.7/cognitive-lab-2.3.7.zip)
 
 红桃 3 放左边，猜对了。是因为它是红牌，是奇数，还是因为它比 7 小？下一张牌也许能帮你排除一种猜法。再过几张，规则可能又变了。
 

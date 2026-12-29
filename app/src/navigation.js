@@ -222,7 +222,8 @@ const Navigation=(()=>{
     if(root.dataset.keyboard)sidebar.querySelector('button').focus({preventScroll:true});
   };
   for(const el of [sidebar,handle]){
-    el.onpointerenter=e=>{if(e.pointerType==='mouse')hovering=true;};
+    // WebKit may send a mouse entry when a panel slides under a stationary pointer.
+    el.onpointerenter=e=>{if(e.pointerType==='mouse'&&!root.dataset.touch)hovering=true;};
     el.onpointerleave=e=>{
       if(e.pointerType!=='mouse'||sidebar.contains(e.relatedTarget)||handle.contains(e.relatedTarget))return;
       hovering=false;
@@ -244,7 +245,10 @@ const Navigation=(()=>{
   addEventListener('wheel',e=>{if(open()&&e.deltaY&&!e.ctrlKey&&!e.target.closest('select'))closeMenu();},{passive:true});
   document.addEventListener('pointerdown',e=>{
     delete root.dataset.keyboard;
-    if(e.pointerType==='touch'||e.pointerType==='pen')root.dataset.touch='1';
+    if(e.pointerType==='touch'||e.pointerType==='pen'){
+      root.dataset.touch='1';
+      hovering=false;
+    }
     else delete root.dataset.touch;
     if(!open())return;
     if(!sidebar.contains(e.target)&&!handle.contains(e.target))closeMenu();

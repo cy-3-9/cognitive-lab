@@ -1,6 +1,6 @@
 {
   "name": "cognitive-lab",
-  "version": "2.3.6",
+  "version": "2.3.7",
   "private": true,
   "description": "Seven browser-based cognitive experiments with offline play after downloading and extracting the ZIP",
   "scripts": {
