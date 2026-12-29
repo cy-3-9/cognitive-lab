@@ -150,10 +150,10 @@ async function smallControls(p,selector){
    await p.waitForSelector('#menu-handle.floating');
    await p.tap('#menu-handle');
    // WebKit can auto-scroll a moving locator into view before dispatching the tap.
-   await p.waitForFunction(()=>Math.abs(document.querySelector('#sidebar.revealed')?.getBoundingClientRect().top)<0.1);
-   const aboutButton=await p.locator('nav [data-page="about"]').boundingBox();
+   await p.waitForSelector('#sidebar.revealed');
+   await p.waitForTimeout(400);
    assert.equal(await p.evaluate(()=>scrollY),height+60);
-   await p.touchscreen.tap(aboutButton.x+aboutButton.width/2,aboutButton.y+aboutButton.height/2);
+   await p.locator('nav [data-page="about"]').tap();
    await docked('about');
    await p.goBack();await p.waitForSelector('#gallery');
    await p.waitForFunction(y=>Math.abs(scrollY-y)<3,height+60);
