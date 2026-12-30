@@ -81,7 +81,7 @@ function cardReport(s,prefix=''){
     }
     if(!scored.length)return '<div class="report-example">'+tr('还没有计分牌。验证牌单独记录。','No scored cards yet. Probes are recorded separately.')+'</div>';
     const row=scored.find(r=>!r.correct&&!r.flipped)||scored[0];
-    const lastChange=changes.at(-1);
+    const lastChange=changes[changes.length-1];
     const lead=lastChange?tr(`第 ${lastChange.turn} 张后发生切换。此前的出牌属于原规则阶段，此后才按新规则计分；本局在新阶段还没有计分牌。`,
       `The rule switched after card #${lastChange.turn}. Earlier plays belonged to the previous-rule phase; the new-rule phase began afterward, and this round ended before any scored card in that phase. `)
       :tr('本局还没有切换。','There were no rule changes. ');
@@ -163,7 +163,7 @@ function cardReport(s,prefix=''){
       const g=rows.filter(r=>r.parsed!=null),first=g.find(r=>Sorting.matches(r.parsed,r.rule));
       const rate=rows.filter(r=>r.correct).length/rows.length;
       const gap=rate>=.7&&g.length&&parsedHits(g)/g.length<.5;
-      return [rows[0].turn+'–'+rows.at(-1).turn,rule(rows[0].rule),tally(rows)+' · '+cardRate(rate*100),hits(g),first?'#'+first.turn:'—',msText(s.changes[i-1]?.adapt),gap?tr('出牌较准，可回看猜测','Review guesses'):''];
+      return [rows[0].turn+'–'+rows[rows.length-1].turn,rule(rows[0].rule),tally(rows)+' · '+cardRate(rate*100),hits(g),first?'#'+first.turn:'—',msText(s.changes[i-1]?.adapt),gap?tr('出牌较准，可回看猜测','Review guesses'):''];
     });
     const instruction=tr('猜测命中按有可识别猜测的计分牌计算。沿用同一猜测也会逐张记录。','Guess accuracy counts each scored play with a recognized guess, including repeated guesses.');
     return (weak.length?`<div class="report-weak">${tr('可重点练习 ','Try practicing ')}${weak.join(' · ')}<br><small>${tr('本局至少出现 3 张，正确率低于 50%。可以搭配一条熟悉的规则做自定义练习。','At least 3 plays with accuracy below 50%. Pair a rule with one you know in Custom.')}</small></div>`:'')+

@@ -28,8 +28,8 @@
 #configure summary small{margin-left:auto;margin-right:10px}
 .lab-setup .options.rules{padding-bottom:10px}
 .replay{justify-content:center;margin:20px 0}
-main.experiment:has(.sorting){max-width:1240px}
-.sorting{gap:10px;padding:14px clamp(10px,1.5vw,24px);min-height:100svh;font-variant-numeric:tabular-nums}
+body.live-view[data-round=cards] main.experiment{max-width:1240px}
+.sorting{gap:10px;padding:14px clamp(10px,1.5vw,24px);min-height:calc(100 * var(--vh));font-variant-numeric:tabular-nums}
 .sorting .top-actions{padding-left:6px;gap:8px}
 .sorting .top-actions b{color:#e4efee;letter-spacing:.5px;font-size:16px}
 .sorting [data-do=end]{color:#ffb3a9;background:#322525}
@@ -43,10 +43,11 @@ main.experiment:has(.sorting){max-width:1240px}
 .probing .play-tools b,.probing .feedback{color:#dcc4ff}
 .sorting .card-space{flex:1;display:grid;place-items:center;position:relative;padding:10px 0 5px;min-height:0}
 .sorting #face{margin:0;display:grid;align-self:center;justify-items:center;width:100%;touch-action:pan-y}
-.lab-card{border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fbfbf9;color:#202630;box-shadow:0 10px 24px #0004;height:clamp(224px,42svh,385px);aspect-ratio: .72;container-type:size}
+.lab-card{border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fbfbf9;color:#202630;box-shadow:0 10px 24px #0004;--card-height:clamp(224px,calc(42 * var(--vh)),385px);height:var(--card-height);aspect-ratio: .72;container-type:size}
 .lab-card.red{color:#d53443}
-.lab-card span{font:normal 62cqw/.9 Georgia,serif}
-.lab-card b{font:700 38cqw/1.08 "Segoe UI",sans-serif}
+@supports not (aspect-ratio:1){.lab-card{width:calc(var(--card-height) * .72)}}
+.lab-card span{font:normal calc(var(--card-height) * .4464)/.9 Georgia,serif;font-size:62cqw}
+.lab-card b{font:700 calc(var(--card-height) * .2736)/1.08 "Segoe UI",sans-serif;font-size:38cqw}
 .card-space .previous,.pulse{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none}
 .card-space .previous{left:5%;font-size:14px;color:var(--dim);display:grid;gap:2px}
 .card-space .previous strong{color:#f5faf9;font-size:23px}
@@ -56,7 +57,7 @@ main.experiment:has(.sorting){max-width:1240px}
 @keyframes fade-signal{0%,60%{opacity:1}100%{opacity:0}}
 .sorting .feedback{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;line-height:1.35;font-size:16px;white-space:pre-wrap}
 .sorting .drop-zones{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.sorting .drop-zones button{min-height:clamp(74px,13svh,125px);border:1px solid #546b70;color:#ebf5f3;font-size:22px;background:#202b30;transition:background .12s,border-color .12s}
+.sorting .drop-zones button{min-height:clamp(74px,calc(13 * var(--vh)),125px);border:1px solid #546b70;color:#ebf5f3;font-size:22px;background:#202b30;transition:background .12s,border-color .12s}
 .sorting .drop-zones button:hover:where(:not([data-touch] *)){border-color:var(--accent);background:#263f3b}
 .sorting .drop-zones button:active{background:#34584c}
 .sorting .aids{margin-top:6px;gap:10px}
@@ -81,7 +82,7 @@ main.experiment:has(.sorting){max-width:1240px}
 .sorting .log-panel,.sorting .guess-panel{border-top:1px solid var(--line);padding-top:11px}
 .sorting .log-panel{display:flex;flex-direction:column;flex:1;gap:6px}
 .sorting .log-panel .strip{justify-content:space-between;font-size:15px;gap:4px}
-.sorting .played{flex:1;min-height:124px;height:auto;position:relative;overflow-y:auto;max-height:clamp(140px,26svh,280px)}
+.sorting .played{flex:1;min-height:124px;height:auto;position:relative;overflow-y:auto;max-height:clamp(140px,calc(26 * var(--vh)),280px)}
 .sorting .played>div{grid-template-columns:64px 42px 1fr 24px 32px 67px;background:transparent;font-size:15px;align-items:center;min-height:31px;line-height:1.25}
 .played .warm{color:#ff969c}
 .played time{font-size:13px;color:#9eacb2}
@@ -91,7 +92,7 @@ main.experiment:has(.sorting){max-width:1240px}
 .guess-panel select,.guess-panel input{padding:7px 10px}
 .sorting .guess-panel small{font-size:13px;min-height:20px}
 .sorting .guess-panel label{font-weight:600}
-.sorting.choosing .lab-card{height:clamp(126px,23svh,210px);border-radius:12px;gap:2px}
+.sorting.choosing .lab-card{--card-height:clamp(126px,calc(23 * var(--vh)),210px);border-radius:12px;gap:2px}
 .deck-picker{padding:7px 0 3px;display:grid;gap:8px}
 .deck-picker button{background:#222e31;border:1px solid #415156;min-width:0;border-radius:8px;min-height:43px;font-size:18px;font-weight:600}
 .suit-keys,.rank-keys{display:grid;gap:6px;grid-template-columns:repeat(13,1fr)}
@@ -110,7 +111,7 @@ main.experiment:has(.sorting){max-width:1240px}
 .sorting.focused .desk{padding:10px 18px;margin:0}
 .sorting.focused .guess-panel{padding:0;border:0;grid-template-columns:auto 1fr 1fr}
 .focused .guess-panel input{grid-column:3}
-.sorting.focused.dealing .lab-card{height:clamp(178px,38svh,365px)}
+.sorting.focused.dealing .lab-card{--card-height:clamp(178px,calc(38 * var(--vh)),365px)}
 .sorting dialog{margin:auto}
 .sorting dialog p{text-align:left}
 .sorting dialog .plots{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -127,7 +128,7 @@ main.experiment:has(.sorting){max-width:1240px}
 @media(min-width:801px) and (max-height:790px){
   .sorting .desk{padding:14px;gap:10px}
   .sorting .play-area{padding:12px 15px 6px}
-  .sorting .played{max-height:21svh}
+  .sorting .played{max-height:calc(21 * var(--vh))}
   .sorting.choosing .card-space{padding-top:5px}
 }
 @media(max-width:800px){
@@ -144,15 +145,15 @@ main.experiment:has(.sorting){max-width:1240px}
   .play-tools b{font-size:14px}
   .sorting .strip.play-tools{gap:3px}
   .sorting .play-tools .button{font-size:13px;padding:5px 6px}
-  .lab-card{height:clamp(198px,33svh,286px)}
-  .sorting.choosing .lab-card{height:clamp(104px,19svh,170px)}
+  .lab-card{--card-height:clamp(198px,calc(33 * var(--vh)),286px)}
+  .sorting.choosing .lab-card{--card-height:clamp(104px,calc(19 * var(--vh)),170px)}
   .pulse{right:2%;font-size:34px}
   .card-space .previous{left:2%;font-size:12px}
   .card-space .previous strong{font-size:18px}
   .sorting .feedback{font-size:14px;min-height:36px}
   .sorting .drop-zones{gap:8px}
   .sorting .drop-zones .button{min-height:75px;padding:10px 4px;font-size:20px}
-  .sorting.hand .play-area{min-height:min(85svh,680px);justify-content:flex-end}
+  .sorting.hand .play-area{min-height:min(calc(85 * var(--vh)),680px);justify-content:flex-end}
   .sorting.hand .drop-zones .button{min-height:86px}
   .sorting .desk{gap:10px}
   .sorting .aids{gap:4px}
@@ -170,7 +171,7 @@ main.experiment:has(.sorting){max-width:1240px}
   .suit-keys input{width:100%;font-size:14px}
   .sorting.focused .guess-panel{grid-template-columns:auto 1fr}
   .focused .guess-panel input{grid-column:1/-1}
-  .sorting.focused.dealing .lab-card{height:clamp(190px,34svh,270px)}
+  .sorting.focused.dealing .lab-card{--card-height:clamp(190px,calc(34 * var(--vh)),270px)}
   .sorting .top-actions b{max-width:100%;overflow-wrap:anywhere}
 }
 @media(max-width:385px){

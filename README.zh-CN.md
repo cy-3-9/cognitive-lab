@@ -1,6 +1,6 @@
 # 认知实验室
 
-[English](README.md) · **简体中文**　 |　[在线体验](https://cy-3-9.github.io/cognitive-lab/) · [下载离线包](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.7/cognitive-lab-2.3.7.zip)
+[English](README.md) · **简体中文**　 |　[在线体验](https://cy-3-9.github.io/cognitive-lab/) · [下载离线包](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.8/cognitive-lab-2.3.8.zip)
 
 红桃 3 放左边，猜对了。是因为它是红牌，是奇数，还是因为它比 7 小？下一张牌也许能帮你排除一种猜法。再过几张，规则可能又变了。
 
@@ -43,6 +43,8 @@
 
 在较长的页面往下滚动一屏后，点右下角的 ↑ 即可回到顶部。展开的说明和已选设置都会保留。
 
+在手机或平板上横竖屏切换时，舒尔特表会随可用空间调整大小。如果棋盘仍然很小，或开始训练后还看得到页面标题，请先刷新页面，也可以换用最新版浏览器。反馈时请附上设备型号、浏览器版本和横竖屏方向。
+
 ## 离线使用
 
 1. 下载页面上方的压缩包，**完整解压**。
@@ -83,7 +85,7 @@ npx playwright install chromium
 npm test
 ```
 
-[测试套件](app/tests/)覆盖计分、随机序列复现、续局、多页面存档、异常恢复和浏览器交互。要测试 Firefox 或 WebKit，请安装对应的 Playwright 浏览器，并将环境变量 `BROWSER` 设为 `firefox` 或 `webkit`。
+[测试套件](app/tests/)覆盖计分、随机序列复现、续局、多页面存档、异常恢复和浏览器交互。测试也会模拟旧浏览器缺少部分布局功能的情况。要测试 Firefox 或 WebKit，请安装对应的 Playwright 浏览器，并将环境变量 `BROWSER` 设为 `firefox` 或 `webkit`。
 
 欢迎[反馈问题](https://github.com/cy-3-9/cognitive-lab/issues)。请附上实验名称、设置、浏览器和复现步骤。公开反馈时请隐去个人档案和故事正文。
 

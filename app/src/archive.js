@@ -103,7 +103,7 @@ function exportCSV(){
       a?.oldRate!=null?round(a.oldRate,1):v?.perRate,a?.avg!=null?round(a.avg/1000,2):v?.time,a?.rt!=null?round(a.rt):v?.rt,s?.changes.length??v?.switchCount,r.extra?.errors,
       a?.evidenceMs!=null?round(a.evidenceMs/1000,2):'',a?.evidenceCount]);
   }
-  const quote=x=>'"'+String(x??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"';
+  const quote=x=>'"'+String(x??'').replace(/^\s*[=+@-]/,"'$&").replace(/"/g,'""')+'"';
   download('.csv','\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 }
 function normalizeRecord(r){
@@ -351,7 +351,7 @@ function historyPage(){
 }
 
 function recentTrend(rows){
-  const last=rows.at(-1),id=last.id;
+  const last=rows[rows.length-1],id=last.id;
   if(id==='story')return '<p>'+tr('展开下方的作品，重读或复制原文。','Open a story below to read or copy it.')+'</p>';
   const seconds=id==='schulte',count=id==='stroop'&&[2,3].includes(last.extra?.format);
   const title=seconds?tr('用时 · 越短越快','Time · lower is faster'):count?tr('答对题数','Correct answers'):
@@ -360,7 +360,7 @@ function recentTrend(rows){
   const pts=rows.map((r,i)=>[rows.length===1?240:32+i*416/(rows.length-1),112-80*r.value/max]);
   const labels=rows.map(r=>id==='logic'?(r.value?'✓':'×'):r.value+(seconds?' s':count?'':'%'));
   if(rows.length===1)return '<div class="first-round"><span>'+title+'</span><b>'+labels[0]+'</b><small>'+tr('同样设置再玩一局，就能看到变化。','Play again with these settings to see a trend.')+'</small></div>';
-  return '<div class="recent-plot"><div class="row"><b>'+title+'</b><b>'+labels.at(-1)+'</b></div>'+
+  return '<div class="recent-plot"><div class="row"><b>'+title+'</b><b>'+labels[labels.length-1]+'</b></div>'+
     '<svg viewBox="0 0 480 130" role="img" aria-label="'+esc(labels.join(' → '))+'"><path d="M20 112H460 M20 72H460 M20 32H460" fill="none" stroke="var(--line)"/>'+
     '<polyline points="'+pts.join(' ')+'" stroke="var(--accent)" stroke-width="3" fill="none"/>'+
     pts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="var(--accent)"><title>'+esc(new Date(rows[i].date).toLocaleString())+' · '+labels[i]+'</title></circle>'+
@@ -387,7 +387,7 @@ function cardTrends(rows){
       prev={x,y};
       return line+`<circle cx="${x}" cy="${y}" r="4" fill="currentColor"><title>${esc(data[i].date)} · ${format(v,j)}</title></circle>`;
     }).join('');
-    return `<div style="color:${colors[j]}"><div class="row">${name}<b>${format(vals.at(-1),j)}</b></div>
+    return `<div style="color:${colors[j]}"><div class="row">${name}<b>${format(vals[vals.length-1],j)}</b></div>
       ${dots?`<svg viewBox="0 0 280 80" role="img" aria-label="${name}"><path d="M10 10H270 M10 41H270 M10 72H270" stroke="#354548"/>${dots}</svg>`:'<small>'+tr('暂无样本','No samples')+'</small>'}</div>`;
   }).join('');
   return `<div class="options plots">${plots}</div><small>${tr('同设置最近 10 次，从左到右由早到晚。右上角为最新值，缺少样本时留空。','Latest 10 in this mode, oldest first. Top right shows the latest value. Gaps mean no samples.')}</small>`+

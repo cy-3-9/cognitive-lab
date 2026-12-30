@@ -1,6 +1,6 @@
 # Cognitive Lab
 
-**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.7/cognitive-lab-2.3.7.zip)
+**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.8/cognitive-lab-2.3.8.zip)
 
 A red three goes left. Did it go left because it was red, odd, or below seven? The next card might tell you. A few cards later, the rule might change.
 
@@ -43,6 +43,8 @@ Choose a tab or the logo to go to the top of its page. To return to the experime
 
 On long pages, tap ↑ near the bottom right to return to the top. Open instructions and settings stay as they are.
 
+On phones and tablets, the Schulte grid fits the available space when you rotate the screen. If the grid still looks tiny or the page title stays visible during a round, refresh the page and try an up-to-date browser. When reporting a layout issue, include the device, browser version and screen orientation.
+
 ## Play offline
 
 1. Download the ZIP above and extract the **whole folder**.
@@ -83,7 +85,7 @@ npx playwright install chromium
 npm test
 ```
 
-The [test suite](app/tests/) covers scoring, seeded sequences, saved sessions, concurrent tabs, recovery and browser interactions. For Firefox or WebKit, install the corresponding Playwright browser and set `BROWSER` to `firefox` or `webkit`.
+The [test suite](app/tests/) covers scoring, seeded sequences, saved sessions, concurrent tabs, recovery and browser interactions. It also simulates older browsers missing modern layout features. For Firefox or WebKit, install the corresponding Playwright browser and set `BROWSER` to `firefox` or `webkit`.
 
 [Report a problem](https://github.com/cy-3-9/cognitive-lab/issues) with the activity, settings, browser and steps to reproduce it. Please leave personal records and stories out of public reports.
 

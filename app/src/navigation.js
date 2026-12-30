@@ -36,7 +36,8 @@ const Navigation=(()=>{
     const dialog=document.querySelector('dialog[open]');
     if(dialog)return dialog.querySelector('[data-do="close"],[data-do="stay"]');
     if(active)return document.querySelector('#stage [data-do="exit-round"],.sorting [data-do="end"],.vision [data-do="leave"],[data-do="nb-leave"],[data-do="stop-stroop"],.nb-demo [data-do="return"]');
-    return document.querySelector('[data-do="lesson-back"],#main:has(#card-level)>.back');
+    return document.querySelector('[data-do="lesson-back"]')||
+      (document.getElementById('card-level')&&document.querySelector('#main>.back'));
   }
   window.addEventListener('popstate',e=>{
     const target=e.state;

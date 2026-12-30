@@ -53,7 +53,7 @@ document.addEventListener('click',e=>{
   if(!b)return;
   const status=b.closest('details').querySelector('[role="status"]');
   status.textContent='';
-  reviewAudio??=nbackAudio();
+  if(reviewAudio==null)reviewAudio=nbackAudio();
   reviewAudio.play(Number(b.dataset.nbPlay),()=>{status.textContent=tr('无法回放，请检查声音。','Could not play the sound.');});
 });
 
@@ -101,6 +101,13 @@ function visibilityHistory(started,ended,fallback){
   if(hidden!=null&&hidden<ended)out.push({hiddenAt:Math.max(0,Math.round(hidden-started)),visibleAt:null});
   return out;
 }
+// Older mobile browsers use the visible height when small viewport units are unavailable.
+if(!CSS.supports('height','1svh')){
+  const measure=()=>document.documentElement.style.setProperty('--vh',window.innerHeight/100+'px');
+  measure();
+  window.addEventListener('resize',measure);
+}
+
 function play(g,initial){
   const tasks=new Set(),endFns=[],rng=Random.create(Random.newSeed()),fallbackVisibility=[];
   let started=performance.now(),pausedMs=0;
@@ -113,6 +120,8 @@ function play(g,initial){
   };
   document.addEventListener('visibilitychange',onVisibility);
   dispose=()=>{
+    delete document.body.dataset.round;
+    document.body.classList.remove('live-view');
     document.removeEventListener('visibilitychange',onVisibility);
     for(const h of tasks){clearTimeout(h);clearInterval(h);}
     tasks.clear();keyboard=null;
@@ -149,6 +158,10 @@ function play(g,initial){
       keyboard=null;
       const exit=active&&(['logic','recall','story'].includes(g.id)||g.id==='cards'&&!s.includes('class="live sorting'));
       el.innerHTML=(exit?'<div class="round-nav">'+btn(icon('back')+tr('退出本局','Exit round'),'exit-round','link')+'</div>':'')+s;
+      // Keep the in-game layout independent of CSS :has() support.
+      document.body.classList.toggle('live-view',!!el.querySelector('.live'));
+      if(exit||el.querySelector('.live,.nb-session,.stroop-live'))document.body.dataset.round=g.id;
+      else delete document.body.dataset.round;
       if(exit)el.querySelector('[data-do=exit-round]').onclick=()=>ctx.exit();
     },
     bind(map,keyHandler=null){
@@ -179,6 +192,7 @@ function play(g,initial){
       const writable=await ArchiveStore.append(record);
       if(!el.isConnected)return;
       el.inert=false;
+      $('main').classList.add('has-result');
       archiveFilter=g.id+'/'+entry.mode;archivePage=0;archiveQuery='';
       const warning=visibility.length?'<div class="mini-note">'+tr('本局曾切到后台，计时可能受影响。','This session included background time. Interpret timing with caution.')+'</div>':'';
       const settings=['schulte','stroop','nback'].includes(g.id)||session;

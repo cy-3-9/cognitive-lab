@@ -24,6 +24,69 @@ async function serveApp(missing=()=>false){
  server.releaseAudio=()=>{release?.();audioGate=release=null;};
  return server;
 }
+// Simulate missing layout features, independently of the Playwright engine version.
+async function compactBrowser(browser){
+ const server=await serveApp(),p=await browser.newPage({viewport:{width:375,height:620},hasTouch:true});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.setDefaultTimeout(12000);
+ try{
+  await p.addInitScript(()=>{
+   const supports=CSS.supports.bind(CSS);
+   CSS.supports=(...args)=>!/:has|[sd]vh|cqw|container-type|aspect-ratio/.test(args.join(' '))&&supports(...args);
+   delete Array.prototype.at;
+   delete window.structuredClone;
+  });
+  await p.route('**/*.css*',route=>{
+   const name=path.basename(new URL(route.request().url()).pathname);
+   const body=fs.readFileSync(name,'utf8').replaceAll(':has(',':unknown-has(')
+    .replace(/[sd]vh\b/g,'novh').replaceAll('cqw','nocqw').replaceAll('container-type','no-container-type')
+    .replaceAll('aspect-ratio','no-aspect-ratio');
+   return route.fulfill({contentType:'text/css',body});
+  });
+  const tap=id=>p.tap('[data-do="'+id+'"]');
+  const open=async id=>{
+   await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');
+   await p.tap('main [data-page="'+id+'"]');
+  };
+  const activeLayout=async()=>{
+   for(const s of ['footer','.labtop','.back','#menu-handle'])assert.equal(await p.isVisible(s),false,s);
+  };
+  const square=async(sel,min)=>{
+   await p.waitForFunction(({sel,min})=>{
+    const el=document.querySelector(sel);
+    if(!el)return false;
+    const r=el.getBoundingClientRect();
+    return r.width>=min&&Math.abs(r.width-r.height)<2&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
+   },{sel,min});
+  };
+  for(const n of [5,10]){
+   await open('schulte');
+   await p.selectOption('#schulte-size',String(n));
+   await tap('start');
+   await square('#table-board',350);await activeLayout();
+   await p.tap('#table-board button[data-v="1"]');
+   assert.equal(await p.textContent('#progress'),'2 / '+n*n);
+   await p.setViewportSize({width:844,height:390});await square('#table-board',320);
+   await p.setViewportSize({width:820,height:1180});await square('#table-board',750);
+   await p.setViewportSize({width:375,height:620});await square('#table-board',350);
+   p.once('dialog',d=>d.accept());await tap('leave');
+   await p.waitForSelector('#schulte-size');
+   assert.ok(await p.isVisible('.labtop'));
+  }
+  await open('recall');await tap('start');await p.waitForSelector('.recall-live');await activeLayout();
+  assert.ok((await p.locator('#stage').boundingBox()).height>=619);
+  await open('cards');await tap('quick0');await p.waitForSelector('.lab-card');await activeLayout();
+  assert.ok(await p.locator('.lab-card b').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>38));
+  await open('nback');await tap('cue-position');await tap('start');await square('.nb-session .nb-grid',290);
+  for(const id of ['stroop','logic','story']){
+   await open(id);await tap('start');await p.waitForSelector('.stroop-live,.round-nav');
+   assert.equal(await p.isVisible('#menu-handle'),false);
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS reduced CSS and JS features, Schulte rotation, in-round layout across seven activities');
+ }finally{await p.close();server.close();}
+}
 async function noNbackLetters(p){
  const cells=await p.locator('.nb-grid span').allTextContents();
  assert.ok(cells.every(text=>!text.trim()),'N-Back grids must never reveal letters: '+JSON.stringify(cells));
@@ -38,6 +101,7 @@ async function smallControls(p,selector){
  if(process.env.CHROME_PATH)launchOptions.executablePath=process.env.CHROME_PATH;
  const browser=await type.launch(launchOptions);
  try{
+  await compactBrowser(browser);
   for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
    const p=await browser.newPage({viewport});await p.goto(url);
    for(let i=0;i<2;i++){

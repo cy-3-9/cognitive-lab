@@ -222,9 +222,9 @@ function train(ctx,s){
   }
   function question(){
     if(experiment)return;
-    const r=s.rows.at(-1);if(!r)return;
+    const r=s.rows[s.rows.length-1];if(!r)return;
     s.assisted=true;r.asked=true;save();
-    openDialog(tr('核对上一张','Inspect last card'),`<p>${cardText(r.card)} ${r.isLeft?'←':'→'} · ${Sorting.name(r.rule)} · ${tr('参照牌','Reference')} ${cardText(s.rows.at(-2)?.card)}</p>
+    openDialog(tr('核对上一张','Inspect last card'),`<p>${cardText(r.card)} ${r.isLeft?'←':'→'} · ${Sorting.name(r.rule)} · ${tr('参照牌','Reference')} ${cardText(s.rows[s.rows.length-2]?.card)}</p>
       <p>${tr('当时显示','Shown')} ${observed(r)}　${tr('真实结果','Actual')} ${r.correct?'✓':'×'}　${tr('应放','Expected')} ${r.correct===r.isLeft?'←':'→'} ${r.flipped?tr('反馈已反转','Reversed'):''}</p>
       <p>${tr('只揭示上一张的规则。本局会标为辅助练习。标记仅保留在本地复盘里。','Only the previous rule is revealed. This session is marked assisted. Flags stay in your report.')}</p>
       ${btn(r.flag?tr('取消标记','Unflag'):tr('标记问题','Flag for review'),'flag')}`,
@@ -268,7 +268,7 @@ function train(ctx,s){
         'same-seed':()=>navigate('cards',false,{cfg:c,replaySeed:s.seed}),
         'next-level':()=>navigate('cards',false,{cfg:stepOptions(c.step+1)}),
         more(){
-          const copy=structuredClone(s);copy.assisted=true;copy.pending=0;
+          const copy=typeof structuredClone==='function'?structuredClone(s):JSON.parse(JSON.stringify(s));copy.assisted=true;copy.pending=0;
           navigate('cards',false,{session:copy});
         }
       });
@@ -395,7 +395,7 @@ function train(ctx,s){
     return `<div><time>${stamp}</time><small>${r.verify?tr('验证','Probe'):'#'+r.turn}</small><b class="${r.card.suit%2?'':'warm'}">${cardText(r.card)}</b><span>${r.isLeft?'←':'→'}</span><span>${observed(r)}</span><small>${r.rt} ms</small></div>`;
   }
   function draw(animate=false){
-    const a=Sorting.stats(s),last=s.rows.at(-1);
+    const a=Sorting.stats(s),last=s.rows[s.rows.length-1];
     const hidden=experiment||(c.noise&&c.noiseMode!=='hint');
     const probeLabel=s.verify?tr('取消验证','Cancel probe'):tr('验证','Probe')+
       (c.probe==='budget'?' · '+s.credits:Sorting.canProbe(s)?' ✓':tr(' · 连对 3 张',' · 3 hits'));

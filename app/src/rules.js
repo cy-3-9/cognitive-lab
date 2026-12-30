@@ -133,9 +133,9 @@ const Sorting = (() => {
       s.manual={...(s.auto?s.card:s.manual)};
       s.auto=false;s.pending=0;
     }
-    s.cfg.play??='practice';
-    s.cfg.probe??='streak';
-    s.credits??=2;
+    if(s.cfg.play==null)s.cfg.play='practice';
+    if(s.cfg.probe==null)s.cfg.probe='streak';
+    if(s.credits==null)s.credits=2;
     s.threshold=Math.max(minThreshold(s.cfg),s.threshold);
     if(s.scoredElapsed==null){
       s.scoredElapsed=0;
@@ -158,7 +158,7 @@ const Sorting = (() => {
     const typed=s.typed.trim();
     const parsed=typed?parse(typed):s.guess?Number(s.guess):null;
     const row={card,correct,verify,flipped,old,isLeft,rule:s.rule,rt:Math.round(ms),at:Date.now(),auto:s.auto,
-      text:typed,parsed,mode:s.cfg.noiseMode,segment:s.changes.length,turn:(s.rows.at(-1)?.turn||0)+Number(!verify)};
+      text:typed,parsed,mode:s.cfg.noiseMode,segment:s.changes.length,turn:(s.rows[s.rows.length-1]?.turn||0)+Number(!verify)};
     s.rows.push(row);
     s.elapsed+=ms;
     s.previous=card;
@@ -170,7 +170,7 @@ const Sorting = (() => {
       if(s.cfg.probe==='budget'&&row.turn%5===0)s.credits=Math.min(2,s.credits+1);
       s.streak=correct?s.streak+1:0;
       s.consecutive=old?s.consecutive+1:0;
-      const change=s.changes.at(-1);
+      const change=s.changes[s.changes.length-1];
       if(change&&s.streak===3&&change.adapt==null){
         change.adapt=s.scoredElapsed-change.start;
         s.base=Math.max(3,Math.min(6,s.base+(change.adapt<2000?-1:change.adapt>6000?1:0)));
@@ -208,10 +208,10 @@ const Sorting = (() => {
       }
       if(!part)continue;
       part.total++;
-      if(matches(r.parsed,part.to))part.firstCorrectGuess??=r.turn;
+      if(matches(r.parsed,part.to)&&part.firstCorrectGuess==null)part.firstCorrectGuess=r.turn;
       const ref=s.rows[i-1]?.card;
       if(left(part.from,r.card,ref)!==left(part.to,r.card,ref)){
-        part.firstConflict??=r.turn;
+        if(part.firstConflict==null)part.firstConflict=r.turn;
         part.conflicts++;
         if(!r.correct)part.oldErrors++;
         if(r.flipped)part.noisyConflicts++;

@@ -1,3 +1,5 @@
+:root{--vh:1vh}
+@supports(height:1svh){:root{--vh:1svh}}
 :root{color-scheme:dark;--bg:#101416;--panel:#191e21;--line:#31383b;--text:#f3f6f6;--dim:#aab6bb;--accent:#82efc7;--width:1140px;font:16px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--text);background:var(--bg)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,ul,blockquote{margin:0}
@@ -112,6 +114,9 @@ input[type=checkbox]{width:18px;height:18px;flex:none}
 .nb-grid span{aspect-ratio:1;min-width:0;border:1px solid #3f575e;background:#243237;border-radius:10px;font-weight:600;font-size:clamp(17px,3vw,26px)}
 
 
+@supports not (aspect-ratio:1){
+  .nb-grid span::before{content:"";display:block;width:100%;padding-top:100%}
+}
 .nb-grid{--cols:3;max-width:300px}
 .nb-grid span{display:grid;place-items:center;font-size:40px}
 #stage .flash,.stroop-word{display:grid;min-height:230px;place-items:center;font-size:clamp(44px,7vw,76px);font-weight:600}

@@ -91,11 +91,11 @@ GAME.schulte=function(ctx){
   function preview(){
     const c=config(),values=tableValues({...c,order:c.order==='random'?'up':c.order}),count=c.n*c.n;
     const goal=c.order==='random'?tr('按屏幕给出的随机目标依次点击','Follow the random targets on screen'):
-      tr('先找 '+values[0].name+'，再找 '+values[1].name+'，最后找 '+values.at(-1).name,'Find '+values[0].name+', then '+values[1].name+' and finish at '+values.at(-1).name);
+      tr('先找 '+values[0].name+'，再找 '+values[1].name+'，最后找 '+values[values.length-1].name,'Find '+values[0].name+', then '+values[1].name+' and finish at '+values[values.length-1].name);
     $('schulte-instruction').textContent=goal+tr('，共 '+count+' 个目标。',' · '+count+' targets. ')+
       (c.shuffle?tr('每点对一次就全盘洗牌。','Each hit reshuffles the board. '):tr('所有格子的位置保持不变。','Positions stay fixed. '))+
       tr('点过的格子仍会保留，点错只记误点。','All cells stay visible. Mistakes only count as misses.');
-    $('sequence').textContent=(c.order==='random'?tr('随机顺序，跟随屏幕目标。','Random order. Follow the target.'):values.slice(0,4).map(x=>x.name).join(' → ')+' … '+values.at(-1).name)
+    $('sequence').textContent=(c.order==='random'?tr('随机顺序，跟随屏幕目标。','Random order. Follow the target.'):values.slice(0,4).map(x=>x.name).join(' → ')+' … '+values[values.length-1].name)
       +' · '+(c.shuffle?tr('每次重排','Shuffled'):tr('位置固定','Fixed positions'));
     for(const v of ['color','tiles'])$('look').querySelector('[value="'+v+'"]').disabled=c.kind==='dual';
     $('look').querySelector('[value="blocks"]').disabled=c.kind!=='dual';
@@ -131,6 +131,32 @@ GAME.schulte=function(ctx){
       </aside>
       <div id="table-board" class="schulte board-size ${c.look} ${c.dot?'dot':''} ${c.n%2?'odd':''}" style="--cols:${c.n}"></div></div>`);
     const root=ctx.el.querySelector('.vision'),board=$('table-board');
+    const square=CSS.supports('aspect-ratio','1');
+    if(!square||!CSS.supports('width','1cqw')||!CSS.supports('container-type','inline-size')){
+      // Size from the actual grid, including after rotation and fullscreen changes.
+      let lastWidth=0;
+      const fit=()=>{
+        const width=board.getBoundingClientRect().width;
+        if(!width||width===lastWidth)return;
+        lastWidth=width;
+        board.style.setProperty('--unit',width/100+'px');
+        if(!square)board.style.height=width+'px';
+      };
+      fit();
+      if(typeof ResizeObserver==='function'){
+        let frame;
+        const observer=new ResizeObserver(([entry])=>{
+          if(entry.contentRect.width===lastWidth)return;
+          cancelAnimationFrame(frame);
+          frame=requestAnimationFrame(fit);
+        });
+        observer.observe(board);
+        ctx.cleanup(()=>{observer.disconnect();cancelAnimationFrame(frame);});
+      }else{
+        window.addEventListener('resize',fit);
+        ctx.cleanup(()=>window.removeEventListener('resize',fit));
+      }
+    }
     function leaveFull(){if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});}
     ctx.cleanup(leaveFull);
     function fullLabel(){ctx.el.querySelector('[data-do="fullscreen"]').textContent=document.fullscreenElement||root.classList.contains('expanded')?tr('退出全屏','Exit full screen'):tr('全屏','Full screen');}

@@ -59,7 +59,7 @@
  }
  [data-theme=light] .inner-page #sidebar,[data-theme=light] #menu-handle.floating[aria-expanded=false]{background:rgba(242,246,247,.65)}
 }
-body:has(.live,.nb-session,.stroop-live,.recall-live,.round-nav) #menu-handle{display:none!important}
+body[data-round] #menu-handle{display:none!important}
 .theme-select{display:flex;align-items:center;gap:4px;position:relative;color:var(--dim);cursor:pointer}
 .theme-select select{background:transparent;border:none;font-size:14px;padding:0 2px;cursor:pointer;min-height:44px;color:inherit}
 .theme-select option{background:var(--panel);color:var(--text)}
@@ -95,10 +95,10 @@ body:has(.live,.nb-session,.stroop-live,.recall-live,.round-nav) #menu-handle{di
  #sidebar nav button{font-size:17px}
  #sidebar nav{gap:clamp(16px,2.8vw,30px)}
  #menu-handle[aria-expanded=true]:not([hidden]){top:26px}
- .nb-session .nb-grid{width:min(88vw,100svh - 220px,800px)}
+ .nb-session .nb-grid{width:min(88vw,calc(100 * var(--vh)) - 220px,800px)}
  .stroop-live>*{width:min(94%,820px)}
  .stroop-live .ink-choices{max-width:820px;gap:16px}
- .stroop-live .ink-choices .button{min-height:clamp(84px,10svh,124px);font-size:21px}
+ .stroop-live .ink-choices .button{min-height:clamp(84px,calc(10 * var(--vh)),124px);font-size:21px}
  .stroop-live .turn-feedback,.stroop-live .stimulus-line{font-size:17px}
 }
 @media(max-width:445px){
@@ -147,7 +147,7 @@ body:has(.live,.nb-session,.stroop-live,.recall-live,.round-nav) #menu-handle{di
 @media(hover:hover) and (pointer:fine){:root[data-theme=light]:not([data-touch]) .board-size.color button:enabled:hover:not(.red,.black){border-color:var(--accent);color:var(--ink)}}
 [data-theme=light] .board-size.blocks:not(.odd).dot:after{background:#196960}
 [data-theme=light] :focus-visible{outline-color:#126baf}
-.experiment:has(.result,.round-nav)>.back{display:none}
+.experiment.has-result>.back,[data-round] .experiment>.back{display:none}
 .result-footer{margin:12px auto 0;text-align:center;display:grid;justify-items:center;gap:12px;border-top:1px solid var(--line);padding-top:16px}
 .result>details:last-of-type{padding-block:10px}
 #stage:has(>.result){padding-bottom:18px}

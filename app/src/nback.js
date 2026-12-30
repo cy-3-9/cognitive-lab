@@ -439,7 +439,7 @@ function nbackReview(x){
   const wrong=x.trials.filter(r=>visual&&r.p!==r.mp||audible&&r.l!==r.ml);
   const errors=wrong.map(r=>{
     const mistake=(same,marked,label)=>same===marked?'':label+(same?tr('漏按',' missed'):tr('误按',' false alarm'));
-    const reason=[visual&&mistake(r.p,r.mp,names[0]),audible&&mistake(r.l,r.ml,names.at(-1))].filter(Boolean).join(' · ');
+    const reason=[visual&&mistake(r.p,r.mp,names[0]),audible&&mistake(r.l,r.ml,names[names.length-1])].filter(Boolean).join(' · ');
     const pair=[r.index-x.n,r.index].map(i=>{
       const cue=x.sequence[i];
       const label=tr('第 '+(i+1)+' 步','Step '+(i+1));
