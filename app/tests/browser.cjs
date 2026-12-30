@@ -142,14 +142,14 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
  const fixed=await positions();await cell(1);assert.deepEqual(await positions(),fixed);assert.match(await p.innerText('#target'),/红 4/);
  for(let i=2;i<=9;i++)await cell(i);
  await act('repeat-table');assert.equal((await positions()).length,9);
- await cell(1);p.once('dialog',d=>d.accept());await act('restart');assert.match(await p.innerText('#target'),/黑 1/);
- p.once('dialog',d=>d.accept());await act('leave');
+ await cell(1);await act('restart');await act('confirm-table');assert.match(await p.innerText('#target'),/黑 1/);
+ await act('leave');await act('confirm-table');
  await p.selectOption('#kind','letters');await p.selectOption('#schulte-size','10');await p.selectOption('#order','down');assert.match(await p.innerText('#schulte-instruction'),/CV.*CU.*A/);await p.selectOption('#look','color');await act('start');
  assert.match(await p.innerText('#target'),/CV/);
  await cell(100);assert.match(await p.innerText('#target'),/CU/);
  await act('fullscreen');await p.waitForTimeout(120);await act('fullscreen');
  await p.setViewportSize({width:320,height:640});await noOverflow();await shot('small-grid');
- p.once('dialog',d=>d.accept());await act('leave');
+ await act('leave');await act('confirm-table');
  await act('defaults');await p.selectOption('#schulte-size','3');await p.selectOption('#order','random');await act('start');
  for(let i=0;i<9;i++)await cell(Number((await p.innerText('#target')).match(/\d+/)[0]));
  await p.waitForSelector('.result');

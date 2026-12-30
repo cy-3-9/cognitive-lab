@@ -122,6 +122,9 @@ body[data-round=schulte] main.experiment{max-width:none}
 .table-stats{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
 .vision #clock{font-size:19px;font-weight:600;color:var(--text)}
 .table-controls .button{min-height:44px;padding:7px 10px}
+.table-confirm{margin:auto;width:min(410px,94vw);text-align:center}
+.table-confirm .choice-row{margin:14px 0 0}
+.table-confirm .button{min-height:44px;min-width:110px}
 .board-size{display:grid;position:relative;flex:none;width:100%;width:min(100%,calc(100 * var(--vh)) - var(--top));aspect-ratio:1;gap:clamp(2px,.5vmin,6px);margin:0;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--cols),1fr);container-type:inline-size}
 .board-size button{min-width:0;min-height:0;line-height:1;display:grid;place-items:center;background:#212f34;color:#f0f7f6;border:1px solid #435659;border-radius:min(10px,calc(1.2 * var(--unit,1cqw)));font-weight:600;font-size:clamp(11px,calc(calc(38 * var(--unit,1cqw)) / var(--cols)),64px);font-variant-numeric:tabular-nums}
 .board-size.circle button{border-radius:50%}

@@ -70,7 +70,7 @@ async function compactBrowser(browser){
    await p.setViewportSize({width:844,height:390});await square('#table-board',320);
    await p.setViewportSize({width:820,height:1180});await square('#table-board',750);
    await p.setViewportSize({width:375,height:620});await square('#table-board',350);
-   p.once('dialog',d=>d.accept());await tap('leave');
+   await tap('leave');await tap('confirm-table');
    await p.waitForSelector('#schulte-size');
    assert.ok(await p.isVisible('.labtop'));
   }
@@ -87,6 +87,49 @@ async function compactBrowser(browser){
   console.log('PASS reduced CSS and JS features, Schulte rotation, in-round layout across seven activities');
  }finally{await p.close();server.close();}
 }
+async function roundNavigation(browser){
+ const p=await browser.newPage({hasTouch:true,viewport:{width:740,height:360}});
+ try{
+  await p.goto(url);
+  for(const id of ['logic','story']){
+   await p.click('main [data-page='+id+']');
+   const start=p.locator('#stage [data-do=start]');
+   await start.evaluate(b=>b.scrollIntoView({block:'center'}));
+   const setupY=await p.evaluate(()=>scrollY);assert.ok(setupY>0);
+   await start.tap();
+   await p.waitForFunction(()=>scrollY===0);
+   for(const sel of ['.round-nav',id==='story'?'#prompts':'#logic-hint']){
+    const box=await p.locator(sel).boundingBox();
+    assert.ok(box.y>=0&&box.y+box.height<=360,sel);
+   }
+   if(id==='logic'){
+    p.once('dialog',d=>d.accept());await p.tap('[data-do=exit-round]');
+    assert.ok(Math.abs(await p.evaluate(()=>scrollY)-setupY)<2);
+    await p.tap('main>.back');await p.waitForSelector('#gallery');
+   }
+  }
+  await p.fill('textarea','Original story');
+  await p.click('[data-do=save]');
+  await p.waitForSelector('.result');
+  // Simulate another tab saving a full page of newer records with the same settings.
+  await p.evaluate(()=>{
+   const r=records[0];
+   const newer=Array.from({length:51},(_,i)=>({...r,date:r.date+51-i,extra:{...r.extra,story:'Another story'}}));
+   localStorage.setItem('cognitive-lab-v2',JSON.stringify({records:[...newer,r]}));
+  });
+  await p.tap('.result-actions [data-page=history]');
+  const open=p.locator('#record-list>details[open]');
+  await open.waitFor();
+  assert.equal(await open.count(),1);
+  assert.match(await open.innerText(),/Original story/);
+  const box=await open.locator(':scope > summary').boundingBox();
+  assert.ok(box.y>=-1&&box.y+box.height<=360);
+  await p.click('#menu-handle');await p.click('#sidebar [data-page=history]');
+  await p.waitForFunction(()=>scrollY===0);
+  assert.equal(await open.count(),0);
+  console.log('PASS landscape round entry and exact result link across archive pages');
+ }finally{await p.close();}
+}
 async function noNbackLetters(p){
  const cells=await p.locator('.nb-grid span').allTextContents();
  assert.ok(cells.every(text=>!text.trim()),'N-Back grids must never reveal letters: '+JSON.stringify(cells));
@@ -102,6 +145,7 @@ async function smallControls(p,selector){
  const browser=await type.launch(launchOptions);
  try{
   await compactBrowser(browser);
+  await roundNavigation(browser);
   for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
    const p=await browser.newPage({viewport});await p.goto(url);
    for(let i=0;i<2;i++){
@@ -300,7 +344,7 @@ async function smallControls(p,selector){
    assert.deepEqual(await smallControls(p,'button,a.button,a.back,select,input:not([type="checkbox"])'),[],'card config touch targets');
    await p.tap('#menu-handle');await p.locator('[data-page="home"]').first().tap();await p.locator('[data-page="schulte"]').first().tap();await p.locator('[data-do="start"]').tap();
    assert.deepEqual(await smallControls(p,'button'),[],'Schulte touch targets');
-   p.once('dialog',d=>d.accept());await p.locator('[data-do="leave"]').tap();await p.tap('#menu-handle');await p.locator('[data-page="home"]').first().tap();
+   await p.tap('[data-do=leave]');await p.tap('[data-do=confirm-table]');await p.tap('#menu-handle');await p.locator('[data-page="home"]').first().tap();
    await p.waitForSelector('#gallery');
    const languageHeight=await p.locator('#language').evaluate(el=>el.getBoundingClientRect().height);assert.ok(languageHeight>=44,'language button touch height');
    await p.locator('[data-page="cards"]').first().tap();await p.locator('[data-do="quick0"]').tap();

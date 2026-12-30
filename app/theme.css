@@ -182,3 +182,37 @@ summary:after{display:inline-grid;place-items:center;width:16px;flex:none;font:5
  .about-page summary span{font-size:12px;margin-left:0}
  .about-page summary b{white-space:nowrap}
 }
+
+#record-list>details{scroll-margin-top:60px}
+/* Keep the playing surface and portrait layouts unchanged on short touch screens. */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  body:has(main.setup-view) #menu-handle:not([hidden]):not(.floating):not([aria-expanded=true]){top:6px}
+  main.experiment.setup-view{padding:6px 0 20px}
+  .setup-view>.back{margin:0 0 4px;min-height:44px}
+  .setup-view .labtop{padding:7px 16px;gap:12px}
+  .setup-view #stage{padding:12px 18px 18px}
+  .setup-view .intro-art{height:68px;margin:-12px -18px 10px}
+  .setup-view #stage h1{font-size:22px;line-height:1.35;margin:0}
+  .setup-view #stage>p,.setup-view #stage .config>p{margin:6px auto 10px;line-height:1.55}
+  .setup-view .setup,.setup-view .main-start,.setup-view .mini-note{margin:10px auto}
+  .setup-view .mini-note{padding:8px 12px}
+  .setup-view .nb-head{padding:9px 14px}
+  .setup-view .nb-head img{max-height:76px;width:23%}
+  .setup-view .nb-cues,.setup-view .nb-settings,.setup-view .nb-actions{margin:10px auto;gap:8px}
+  .setup-view .lab-setup .starter{padding:9px 12px;margin:10px auto}
+  .setup-view .table-options{gap:6px 16px}
+  .setup-view .stroop-setup{max-width:720px}
+  .stroop-setup .pick{margin:8px 0}
+  .stroop-setup>small{margin:8px auto}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px) and (min-width:700px){
+  .setup-view .options.table-options{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .stroop-setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;align-items:center}
+  .stroop-setup #ink-palette:has(>span:nth-child(8)){display:grid;grid-template-columns:repeat(4,max-content);gap:6px 10px}
+  .stroop-setup .pick{margin:0}
+  .stroop-setup h1,.stroop-setup>small,.stroop-setup>button,.stroop-setup>details{grid-column:1/-1}
+  .stroop-setup>button{justify-self:center}
+  .stroop-setup .ink-example,.stroop-setup #ink-palette{flex-wrap:wrap;gap:6px}
+  .stroop-setup .ink-example span{flex-wrap:wrap}
+  .stroop-setup .ink-example strong{font-size:18px;padding:4px 10px}
+}

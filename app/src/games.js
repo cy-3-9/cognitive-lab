@@ -193,6 +193,7 @@ const GAME = {
         if(seen.has(list[j]))seen.delete(list[j]);else seen.add(list[j]);b.setAttribute('aria-pressed',String(seen.has(list[j])));update();
       });
       ctx.bind({done(){
+        if(!seen.size&&!ctx.confirmPaused(tr('你还没选任何词。要直接提交吗？','No words selected. Submit without choosing any?')))return;
         const hits=[...seen].filter(w=>shown.includes(w)).length;
         const wrong=seen.size-hits,rate=pct(hits+fresh-wrong,list.length);
         const extra={format:2,hits,wrong,lureWords,packIds,repeat,excluded,
@@ -279,7 +280,7 @@ const GAME = {
         check('story-auto',tr('本次编辑自动存草稿','Autosave this draft while editing'))+
         '<small id="save-msg" role="status"></small>');
       const area=ctx.el.querySelector('textarea'),auto=$('story-auto'),message=$('save-msg');
-      const leave=()=>navigate('story',true,{level,count:objects.length,objects});
+      const leave=()=>ctx.backToSetup({level,count:objects.length,objects});
       const saved=()=>owned&&draft.story===area.value&&JSON.stringify(objects)===JSON.stringify(draft.objects)&&JSON.stringify(loadLocal(key))===JSON.stringify(draft);
       ctx.exit=()=>{
         if(!area.value||saved())return leave();

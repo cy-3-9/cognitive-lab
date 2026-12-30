@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = '2.3.8';
+const APP_VERSION = '2.3.9';
 const BACKUP_SCHEMA_VERSION = 1;
 const COPY = (zh, en) => [zh, en];
 // Drafts store numeric indices. Keep existing entries in order and append new pools at the end.

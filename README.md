@@ -1,6 +1,6 @@
 # Cognitive Lab
 
-**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.8/cognitive-lab-2.3.8.zip)
+**English** · [简体中文](README.zh-CN.md)　 |　[Play online](https://cy-3-9.github.io/cognitive-lab/) · [Download ZIP](https://github.com/cy-3-9/cognitive-lab/releases/download/v2.3.9/cognitive-lab-2.3.9.zip)
 
 A red three goes left. Did it go left because it was red, odd, or below seven? The next card might tell you. A few cards later, the rule might change.
 
@@ -41,9 +41,15 @@ Explore, My archive and About share a navigation bar at the top. It fades as you
 
 Choose a tab or the logo to go to the top of its page. To return to the experiment you picked in the list, use the back arrow or your browser’s Back button instead.
 
+Choose **History** on the results screen to open the round you just finished. **My archive** in the navigation bar opens the overview.
+
 On long pages, tap ↑ near the bottom right to return to the top. Open instructions and settings stay as they are.
 
+On short landscape screens, smaller illustrations and tighter spacing bring the setup controls closer together. Guess the Rule and Five-Sense Story start with the puzzle or nouns in view.
+
 On phones and tablets, the Schulte grid fits the available space when you rotate the screen. If the grid still looks tiny or the page title stays visible during a round, refresh the page and try an up-to-date browser. When reporting a layout issue, include the device, browser version and screen orientation.
+
+The Schulte grid hides and its clock pauses while you confirm a restart or exit. False Memory asks for confirmation if you submit with no words selected.
 
 ## Play offline
 

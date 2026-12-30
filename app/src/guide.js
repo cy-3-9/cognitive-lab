@@ -44,7 +44,7 @@ function cardGuide(){
 }
 function tableGuide(){
   return manual('schulte',[
-    [tr('怎么玩','How to play'),tr('按目标依次点格子。点开始就计时，最后一个点对停表。点错时目标不变，结束后可查看误点。','Tap each target in order. Timing runs from Start to the last correct tap. A miss keeps the same target. Review misses after the round.')],
+    [tr('怎么玩','How to play'),tr('按目标依次点格子。点开始就计时，最后一个点对停表。点错时目标不变，结束后可查看误点。确认重来或退出时，棋盘暂时隐藏，计时暂停。','Tap each target in order. Timing runs from Start to the last correct tap. A miss keeps the same target. Review misses after the round. The board hides and the clock pauses while you decide whether to restart or exit.')],
     [tr('小提示 · 试试用余光找','Tip · Use peripheral vision'),tr('先用 3×3 或 5×5，打开「显示中心点」。视线轻轻落在小点附近，用余光先找个大概，看不清就移过去确认。再关掉中心点试一局，比比用时和误点，看看哪种更顺手。','Start with 3×3 or 5×5. Turn on the center dot. Rest your gaze near it and use peripheral vision to locate a target. Look directly at it when needed. Try again without the dot and compare times and misses.')],
     [tr('换个玩法','Variations'),tr('字母从 A 到 Z，再到 AA、AB。红黑升序交替找，例如黑 1、红 12、黑 2、红 11。倒序反过来找。随机目标每次提示下一个，洗牌会在点对后重排全部格子。','Letters continue after Z with AA, AB. Alternate colors, e.g. black 1, red 12, black 2, red 11. Descending reverses the order. Random changes the target order. Shuffle moves all cells after each hit.')],
     [tr('怎么看成绩','Reading your results'),tr('用时和误点与本机同设置、同操作方式下最近 5 局的中位数对比。切换页面仍计时，该局不参与近期比较。最佳用时涵盖所有同设置记录。','Recent times and misses use medians of up to five local rounds with the same settings and input. Backgrounded rounds are excluded. Best times use identical settings. Try the same device each time. The clock continues in the background.')]
@@ -59,7 +59,7 @@ function otherGuide(id){
     stroop:[tr('看见蓝色的“红色”，读字就点红色色块，辨色就点写着“蓝色”的按钮。限时挑战连续答题。定量挑战每题后短暂显示对错和用时，这段时间不计入成绩。','For RED printed in blue, pick the red block to read the word or the BLUE label to name the ink. Timed play advances immediately. In fixed rounds, feedback time is excluded.')+
       '<br>'+tr('数字键按顺序对应 1 红、2 蓝、3 绿、4 黄、5 紫、6 粉、7 黑、8 橙。只用当前颜色数量对应的键。','Use 1 red, 2 blue, 3 green, 4 yellow, 5 purple, 6 pink, 7 black and 8 orange. Only the colors in play are active.'),
       tr('限时看答对几题，定量看正确率和速度。平均用时只算答对的题。展开逐题回看，可以找到慢在哪一题。','Check your correct count in timed play, or accuracy and speed in fixed rounds. Mean time includes correct answers only. Review individual trials to spot slow responses.')],
-    recall:[tr('第一次可以选 6 个词。倒数 3 秒后开始播放。看完词表，只选见过的词，再点一次可取消。','Try six words first. Study starts after a three-second countdown. Select words you saw. Tap again to undo.'),
+    recall:[tr('第一次可以选 6 个词。倒数 3 秒后开始播放。看完词表，只选见过的词，再点一次可取消。如果一个都没选，提交前会再问一次。','Try six words first. Study starts after a three-second countdown. Select words you saw. Tap again to undo. If you leave all words unselected, you’ll be asked to confirm.'),
       tr('成绩只看选择页的词。比如记了 6 个词，其中 3 个出现在选择页，全部认出就记作 3/3。认出旧词、跳过新词都算对。看看有没有把意思相近的新词当成旧词。','Only tested words count. If 3 of 6 studied words reappear, finding all 3 earns 3/3. Correctly skipped new words count too. Did a related new word seem familiar?')],
     logic:[tr('2、4、6 是一组能通过的数。试试 8、6、4，如果也通过，就能排除“必须从小到大”。可输入 −9999 到 9999 的三个整数，或直接点示例。','2, 4, 6 passes. If 8, 6, 4 passes too, increasing order cannot be required. Enter three integers from −9999 to 9999 or tap an example.'),
       tr('点任一条规则就揭晓本局答案。猜错时，看看哪一组数字和你的猜想对不上。','Choose a rule to see the answer. If you guessed wrong, which trio contradicted your idea?')],

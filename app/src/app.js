@@ -45,8 +45,13 @@ function navigate(to,force=false,initial=null,menuControl=null){
   ArchiveStore.refresh();
   page=to;chromeBar();
   $('main').className=byId(to)?'experiment':'';
-  if(to==='history')historyPage();else if(to==='about')about();else if(byId(to))play(byId(to),initial);else home();
+  let target;
+  if(to==='history')target=historyPage(initial?.record);else if(to==='about')about();else if(byId(to))play(byId(to),initial);else home();
   Navigation.reset(menuControl,previousY);
+  if(target){
+    target.querySelector('summary').focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  }
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-nb-play]');
@@ -130,16 +135,22 @@ function play(g,initial){
   $('main').innerHTML=link('home',icon('back')+tr('实验大厅','Explore'),'back')+
     `<section class="lab"><div class="labtop"><span>LAB ${g.n}</span><b>${t(g.title)}</b></div><div id="stage" tabindex="-1"></div></section>`;
   const el=$('stage');
-  let done=false;
+  let done=false,setupY=null;
   const ctx={el,rng,
     now:()=>performance.now()-pausedMs,
-    askExit(){
-      const before=performance.now();
-      const leave=confirm(tr('退出本局并返回设置？这局的进度不会保存。','Exit to settings? Progress in this round will be lost.'));
+    confirmPaused(message){
+      const before=performance.now(),accepted=confirm(message);
       pausedMs+=performance.now()-before;
-      return leave;
+      return accepted;
     },
-    exit:()=>{if(ctx.askExit())navigate(g.id,true);},
+    askExit(){
+      return ctx.confirmPaused(tr('退出本局并返回设置？这局的进度不会保存。','Exit to settings? Progress in this round will be lost.'));
+    },
+    backToSetup(options){
+      navigate(g.id,true,options);
+      if(setupY!==null)window.scrollTo(0,setupY);
+    },
+    exit:()=>{if(ctx.askExit())ctx.backToSetup();},
     begin(){Navigation.round();started=performance.now();active=true;hiddenAt=document.hidden?started:null;fallbackVisibility.length=0;},
     later(fn,ms){
       const at=ctx.now()+ms,paused=pausedMs;
@@ -157,12 +168,16 @@ function play(g,initial){
     stage(s){
       keyboard=null;
       const exit=active&&(['logic','recall','story'].includes(g.id)||g.id==='cards'&&!s.includes('class="live sorting'));
+      const entering=exit&&setupY===null&&(g.id==='logic'||g.id==='story');
+      if(entering)setupY=scrollY;
       el.innerHTML=(exit?'<div class="round-nav">'+btn(icon('back')+tr('退出本局','Exit round'),'exit-round','link')+'</div>':'')+s;
+      $('main').classList.toggle('setup-view',!!el.querySelector('.config,.nb-setup,.stroop-setup'));
       // Keep the in-game layout independent of CSS :has() support.
       document.body.classList.toggle('live-view',!!el.querySelector('.live'));
       if(exit||el.querySelector('.live,.nb-session,.stroop-live'))document.body.dataset.round=g.id;
       else delete document.body.dataset.round;
       if(exit)el.querySelector('[data-do=exit-round]').onclick=()=>ctx.exit();
+      if(entering){ctx.focus();window.scrollTo(0,0);}
     },
     bind(map,keyHandler=null){
       el.querySelectorAll('[data-do]').forEach(b=>{if(map[b.dataset.do])b.onclick=map[b.dataset.do];});
@@ -174,6 +189,7 @@ function play(g,initial){
         nback:tr('1-back 比上一轮，2-back 比上上轮。可用 A 和 L 键，按下即记录。','1-back compares with the last turn, 2-back with two turns ago. Use A and L. Each press counts immediately.')
       };
       el.innerHTML=`<div class="intro-art ${g.id}"><img alt="" src="assets/${g.id}.svg"></div><h1>${options.title}</h1><p>${options.info}</p>${helper[g.id]?'<p class="muted">'+helper[g.id]+'</p>':''}${html}<div>${btn(options.action+icon('arrow'),'start','primary')}</div>`;
+      $('main').classList.add('setup-view');
       el.insertAdjacentHTML('beforeend',otherGuide(g.id));
       ctx.bind({start(){ctx.begin();options.start();}});
     },
@@ -203,6 +219,10 @@ function play(g,initial){
           <div class="result-actions">${primary}${settings?link(g.id,tr('调整设置','Settings'),'button quiet'):''}${link('history',tr('查看战绩','History'),'button quiet')}</div>
           ${link('home',icon('back',16)+tr('返回大厅','Home'),'button link result-home')}
         </div></div>`;
+      if(writable)el.querySelector('.result-actions [data-page=history]').onclick=e=>{
+        e.stopPropagation();
+        navigate('history',false,{record});
+      };
       ctx.focus();window.scrollTo(0,0);
       return {writable};
     }

@@ -162,6 +162,41 @@ GAME.schulte=function(ctx){
     function fullLabel(){ctx.el.querySelector('[data-do="fullscreen"]').textContent=document.fullscreenElement||root.classList.contains('expanded')?tr('退出全屏','Exit full screen'):tr('全屏','Full screen');}
     document.addEventListener('fullscreenchange',fullLabel);
     ctx.cleanup(()=>document.removeEventListener('fullscreenchange',fullLabel));
+    // One game clock drives the display, per-target splits and saved duration.
+    let pausedAt=null,pausedMs=0;
+    const gameTime=()=>(pausedAt??performance.now())-pausedMs;
+    function confirmAction(restart){
+      if(pausedAt!==null)return;
+      pausedAt=performance.now();
+      $('clock').textContent=fsec(gameTime()-start);
+      board.style.visibility='hidden';
+      const question=restart?tr('重新开始这一局？','Restart this round?'):tr('退出本局，返回设置？','Exit to settings?');
+      const warning=tr('本局进度不会保存。','Progress in this round will be lost.');
+      const dialog=document.createElement('dialog');
+      function resume(){
+        pausedMs+=performance.now()-pausedAt;
+        pausedAt=null;board.style.visibility='';
+        dialog.remove();
+      }
+      function proceed(){
+        navigate('schulte',true);
+        if(restart)$('stage').querySelector('[data-do=start]').click();
+      }
+      if(!dialog.showModal){
+        if(confirm(question+' '+warning))proceed();else resume();
+        return;
+      }
+      dialog.className='table-confirm';
+      dialog.setAttribute('aria-labelledby','table-question');
+      dialog.innerHTML='<h2 id="table-question">'+question+'</h2><p>'+warning+'</p><div class="choice-row">'+
+        btn(tr('继续本局','Continue'),'stay','primary')+
+        btn(restart?tr('重新开始','Restart'):tr('退出本局','Exit round'),'confirm-table','quiet')+'</div>';
+      root.append(dialog);
+      dialog.onclose=resume;
+      dialog.querySelector('[data-do=stay]').onclick=()=>dialog.close();
+      dialog.querySelector('[data-do=confirm-table]').onclick=proceed;
+      dialog.showModal();
+    }
     ctx.bind({
       async fullscreen(){
         if(document.fullscreenElement)leaveFull();
@@ -169,8 +204,8 @@ GAME.schulte=function(ctx){
         else try{await root.requestFullscreen();}catch{root.classList.add('expanded');}
         fullLabel();
       },
-      restart(){if(confirm(tr('重新开始计时？当前进度会清除。','Reset the clock and start over?'))){navigate('schulte',true);$('stage').querySelector('[data-do="start"]').click();}},
-      leave(){navigate('schulte');}
+      restart:()=>confirmAction(true),
+      leave:()=>confirmAction(false)
     });
     function prompt(){
       $('target').textContent=order[i].name;
@@ -183,17 +218,18 @@ GAME.schulte=function(ctx){
       board.innerHTML=cells.map(x=>`<button data-v="${x.v}" aria-label="${x.name}" class="${x.color}" style="--tone:${tones[(x.v-1)%8]};--ink:${inks[(x.v-1)%8]}">${x.label}</button>`).join('');
     }
     prompt();paint();window.scrollTo(0,0);
-    const start=performance.now();
+    const start=gameTime();
     let prev=start;
-    ctx.repeat(()=>{$('clock').textContent=fsec(performance.now()-start);},100);
+    ctx.repeat(()=>{if(pausedAt===null)$('clock').textContent=fsec(gameTime()-start);},100);
     let input='',pointer='';
     board.onpointerdown=e=>{pointer=e.pointerType;};
     board.onclick=async e=>{
+      if(pausedAt!==null)return;
       const b=e.target.closest('button[data-v]');if(!b)return;
       const method=e.detail?(e.pointerType||pointer||'mouse'):'keyboard';
       input=!input||method===input?method:'mixed';
       if(e.detail)b.blur();
-      const now=performance.now(),target=order[i];
+      const now=gameTime(),target=order[i];
       if(+b.dataset.v!==target.v){
         errors++;wrong++;
         return;

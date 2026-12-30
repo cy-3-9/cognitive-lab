@@ -203,7 +203,7 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
        const count=await p.locator('#table-board button').evaluateAll((all,look)=>new Set(all.map(x=>getComputedStyle(x)[look==='tiles'?'backgroundColor':'color'])).size,look);
        assert.equal(count,look==='classic'?1:8);
        await p.locator('#table-board button').nth(Math.floor(n*n/2)).click();
-       p.once('dialog',d=>d.accept());await act(p,'leave');
+       await act(p,'leave');await act(p,'confirm-table');
      }
      await p.close();
    }
@@ -291,6 +291,12 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      await act(p,'o1');await p.waitForSelector('.result');assert.equal(await p.evaluate(()=>normalizeRecord(records[0]).value),100);
      for(const length of [6,12,24,48,48,48]){
        await go(p,'home');await go(p,'recall');await p.selectOption('#recall-count',String(length));await act(p,'start');await p.waitForSelector('.words');
+       if(length===6){
+         const count=await p.evaluate(()=>records.length);
+         p.once('dialog',d=>d.dismiss());await act(p,'done');
+         assert.ok(await p.isVisible('.words'));
+         assert.equal(await p.evaluate(()=>records.length),count);
+       }
        if(length>=24){
          await p.setViewportSize({width:1024,height:576});
          await p.waitForFunction(()=>document.querySelector('.words').getBoundingClientRect().bottom<=document.querySelector('[data-do=done]').getBoundingClientRect().top&&
@@ -482,8 +488,28 @@ const url=require('node:url').pathToFileURL(path.join(process.cwd(),'index.html'
      await p.selectOption('#schulte-size','3');await act(p,'start');
      const cell=i=>p.locator('#table-board button[data-v="'+i+'"]');
      const color=()=>cell(1).evaluate(b=>{const css=getComputedStyle(b);return [css.borderColor,css.backgroundColor,css.outlineStyle];});
-     const before=await color();await cell(1).tap();await p.waitForTimeout(300);assert.deepEqual(await color(),before);
+     const before=await color();
+     const start=await p.evaluate(()=>performance.now());
+     let held=0;
+     for(const key of ['restart','leave']){
+       await act(p,key);
+       await p.waitForSelector('.table-confirm[open]');
+       assert.equal(await p.isVisible('#table-board'),false);
+       await p.waitForTimeout(160);
+       const clock=await p.innerText('#clock'),pause=await p.evaluate(()=>performance.now());
+       await p.waitForTimeout(400);
+       assert.equal(await p.innerText('#clock'),clock);
+       held+=await p.evaluate(()=>performance.now())-pause;
+       if(key==='leave')await p.keyboard.press('Escape');else await act(p,'stay');
+       await p.waitForSelector('#table-board');
+     }
+     await cell(1).tap();await p.waitForTimeout(300);assert.deepEqual(await color(),before);
      for(let i=2;i<=9;i++)await cell(i).tap();
+     await p.waitForSelector('.result');
+     const timed=await p.evaluate(()=>({now:performance.now(),duration:records[0].duration,
+       sum:records[0].extra.splits.reduce((total,step)=>total+step.ms,0)}));
+     assert.ok(Math.abs(timed.sum-timed.duration)<1);
+     assert.ok(timed.duration<timed.now-start-held+200);
      const roundIndex=await p.evaluate(()=>history.state.index);
      await act(p,'repeat-table');
      assert.equal(await p.evaluate(()=>history.state.index),roundIndex);

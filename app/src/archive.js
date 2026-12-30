@@ -269,7 +269,7 @@ function trendPicker(unique){
 function archiveChanged(){
   return tr('档案已在其他页面更新，本次操作已取消。请核对后重试。','The archive changed in another tab. Review it and try again.');
 }
-function historyPage(){
+function historyPage(focusRecord){
   ArchiveStore.refresh();
   const expected=records,warning=ArchiveStore.warning();
   async function replace(list){
@@ -282,6 +282,14 @@ function historyPage(){
   stopNBackReview();
   const unique=[...new Set(records.map(r=>r.id+'/'+r.mode))];
   if(!unique.includes(archiveFilter))archiveFilter=unique[0];
+  // A different tab may have added or removed records since the result was shown.
+  const index=focusRecord?records.findIndex(r=>r===focusRecord||(
+    r.id===focusRecord.id&&r.mode===focusRecord.mode&&r.date===focusRecord.date&&
+    r.uid===focusRecord.uid&&r.meta?.seed===focusRecord.meta?.seed)):-1;
+  if(focusRecord){
+    archiveQuery='';
+    archivePage=index<0?0:Math.floor(index/50);
+  }
   const query=archiveQuery.trim().toLowerCase();
   const filtered=query?records.filter(r=>[t(byId(r.id).title),modeName(r),r.display,new Date(r.date).toLocaleString(),r.extra?.story||'',r.meta?.seed||''].join(' ').toLowerCase().includes(query)):records;
   const pageCount=Math.max(1,Math.ceil(filtered.length/50));archivePage=Math.min(archivePage,pageCount-1);
@@ -318,6 +326,7 @@ function historyPage(){
     }catch{if($('notice'))$('notice').textContent=tr('导入失败。请检查文件格式和剩余空间，原档案未改动。','Import failed. Check format and available space. Your archive is unchanged.');}
     e.target.value='';
   };
+  if(focusRecord&&index<0)$('notice').textContent=tr('这条记录已不在当前档案中。','This record is no longer in your archive.');
   if(!records.length)return;
   $('archive-search-form').onsubmit=e=>{e.preventDefault();archiveQuery=$('archive-search').value.trim();archivePage=0;historyPage();};
   if(query)action('archive-clear').onclick=()=>{archiveQuery='';archivePage=0;historyPage();};
@@ -336,9 +345,12 @@ function historyPage(){
   $('mode').onchange=()=>{archiveFilter=unique[+$('mode').value];chart();};chart();
   $('record-list').innerHTML=shown.map(([i,r])=>`<details><summary><b>${t(byId(r.id).title)}</b><span title="${esc(modeName(r))}">${esc(briefMode(r))}</span><time>${new Date(r.date).toLocaleString(tr('zh-CN','en-GB'),{year:'numeric',month:'short',day:'numeric',...(!r.extra?.legacy?{hour:'2-digit',minute:'2-digit'}:{})})}</time><strong>${r.id==='story'?tr('已保存','Saved'):esc(r.display)}</strong></summary>
     <div class="row"><span>${tr('用时','Duration')} ${r.extra?.legacy?'—':fsec(r.duration)}</span>${btn(tr('删除此条','Delete entry'),'remove-'+i,'link')}</div></details>`).join('');
+  let target;
   $('record-list').querySelectorAll('details').forEach((d,j)=>{
     const [i,r]=shown[j];
-    d.ontoggle=()=>{if(d.open){d.querySelector('summary').insertAdjacentHTML('afterend','<p class="mode-name">'+esc(modeName(r))+'</p>'+detail(r,'record-'+i+'-')+metaInfo(r));if(r.id==='story'&&r.extra.format===2)bindStoryCopy(d,r.extra);d.ontoggle=null;}};
+    const expand=()=>{if(d.open){d.querySelector('summary').insertAdjacentHTML('afterend','<p class="mode-name">'+esc(modeName(r))+'</p>'+detail(r,'record-'+i+'-')+metaInfo(r));if(r.id==='story'&&r.extra.format===2)bindStoryCopy(d,r.extra);d.ontoggle=null;}};
+    if(i===index){d.open=true;expand();target=d;}
+    else d.ontoggle=expand;
     d.querySelector('[data-do^="remove-"]').onclick=()=>{
       if(confirm(tr('永久删除这条记录？','Delete this record permanently?')))replace(expected.filter((_,index)=>index!==i));
     };
@@ -348,6 +360,7 @@ function historyPage(){
   },null,2),'application/json');
   action('csv').onclick=exportCSV;
   action('erase').onclick=()=>{if(confirm(tr('永久删除全部已完成的记录和故事？请先导出 JSON 备份。','Delete all records and stories permanently? Export JSON first.')))replace([]);};
+  return target;
 }
 
 function recentTrend(rows){
